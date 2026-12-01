@@ -3,7 +3,7 @@ module
 public import Polyhedral.Mathlib.Geometry.Convex.AffineMap.Module
 public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.AffineSpace
 public import Polyhedral.Mathlib.Geometry.Convex.Hull
-public import Mathlib.Geometry.Convex.Segment
+public import Polyhedral.Mathlib.Geometry.Convex.Segment
 
 public section
 
@@ -81,12 +81,12 @@ protected theorem IsConvexSet.convexHull_union (hs : IsConvexSet 𝕜 s) (ht : I
   · exact fun _ hy ↦ mem_iUnion₂.2 ⟨_, hs₀.choose_spec, mem_iUnion₂.2 ⟨_, hy, right_mem_Icc _ _ _⟩⟩
   · refine of_convexCombPair_mem fun _ _ ha hb hab _ hz₁ _ hz₂ => ?_
     simp only [mem_iUnion, exists_prop] at hz₁ hz₂ ⊢
-    obtain ⟨_, hx₁, _, hy₁, ⟨_, _, ha₁, hb₁, hab₁, rfl⟩⟩ := hz₁
-    obtain ⟨_, hx₂, _, hy₂, ⟨a₂, b₂, ha₂, hb₂, hab₂, rfl⟩⟩ := hz₂
-    rw [convexCombPair_convexCombPair_convexCombPair_comm ha hb hab ha₁ hb₁ hab₁ ha₂ hb₂ hab₂]
-    refine ⟨_, hs.iConvexComb_mem (by simp [hx₁, hx₂]), _, ht.iConvexComb_mem (by simp [hy₁, hy₂]),
-      convexCombPair_mem_Icc (by positivity) (by positivity) ?_⟩
-    simp [add_add_add_comm, ← mul_add, hab₁, hab₂, hab]
+    obtain ⟨_, hx₁, _, hy₁, hz₁⟩ := hz₁
+    obtain ⟨_, hx₂, _, hy₂, hz₂⟩ := hz₂
+    obtain ⟨u, hu, v, hv, h⟩ :=
+      exists_mem_Icc_of_mem_Icc_Icc hz₁ hz₂ (convexCombPair_mem_Icc ha hb hab)
+    exact ⟨u, (Icc_subset_iff_mem_of_isConvexSet hs ..).2 ⟨hx₁, hx₂⟩ hu,
+      v, (Icc_subset_iff_mem_of_isConvexSet ht ..).2 ⟨hy₁, hy₂⟩ hv, h⟩
   · refine iUnion₂_subset fun x hx => iUnion₂_subset fun y hy => Convexity.Icc_subset_iff.mpr ?_
     refine fun _ _ ↦ (IsConvexSet.convexHull.convexCombPair_mem ?_ ?_)
     · exact (subset_union_left.trans <| subset_convexHull_self ..) hx

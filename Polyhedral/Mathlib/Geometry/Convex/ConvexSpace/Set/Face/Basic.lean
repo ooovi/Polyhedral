@@ -248,32 +248,13 @@ lemma IsFaceOf.singleton_convexHull_insert {s : Set X} {x : X} (hx : x ∉ conve
     · simp only [convexHull_insert h, Icc, Set.mem_iUnion, Set.mem_ofPred_eq, Ioo,
         forall_exists_index]
       rintro x₁ y _ i hi a₁ b₁ ha₁ hb₁ hab₁ rfl j hj a₂ b₂ ha₂ hb₂ hab₂ rfl rfl a b ha hb hab h
-      by_cases hb0 : b₁ = 0
-      · subst hb0; simp at hab₁; simp [hab₁]
-      · by_cases hp : (a * a₁ + b * a₂) ≠ 0
-        · exfalso
-          have nonneg {s x : R} (hs : 0 ≤ s) (hx : 0 ≤ x) : 0 ≤ s⁻¹ * x :=
-            mul_nonneg (inv_nonneg.mpr hs) hx -- maybe "positivity" tactic should know this
-          let hα : 0 ≤ (a * a₁ + b * a₂)⁻¹ * (a * a₁) := nonneg (by positivity) (by positivity)
-          let hβ : 0 ≤ (a * a₁ + b * a₂)⁻¹ * (b * a₂) := nonneg (by positivity) (by positivity)
-          let hγ : 0 ≤ (a * b₁ + b * b₂)⁻¹ * (a * b₁) := nonneg (by positivity) (by positivity)
-          let hδ : 0 ≤ (a * b₁ + b * b₂)⁻¹ * (b * b₂) := nonneg (by positivity) (by positivity)
-          have := convexCombPair_convexCombPair_convexCombPair_comm' (M := X) ha.le hb.le hab
-            ha₁ hb₁ hab₁ ha₂ hb₂ hab₂ hα hβ ?_ hγ hδ ?_ ?_ ?_ ?_ ?_
-          · rw [this _ _ i j, convexCombPair_same] at h
-            have hij := (convexCombPair_eq_left _ (by positivity) _).1 h
-            exact hx (hij ▸ IsConvexSet.convexHull.convexCombPair_mem hi hj ..)
-          all_goals try rw [← mul_add]; exact inv_mul_cancel₀ (by positivity)
-          all_goals rw [← mul_assoc, mul_inv_cancel₀, one_mul]; positivity
-        · push Not at hp
-          obtain ⟨h₁, h₂⟩ := (add_eq_zero_iff_of_nonneg (by positivity) (by positivity)).mp hp
-          have h₁ := (mul_eq_zero.mp h₁).resolve_left ha.ne'
-          have h₂ := (mul_eq_zero.mp h₂).resolve_left hb.ne'
-          simp only [h₁, h₂, zero_add] at hab₁ hab₂
-          simp only [h₁, h₂, hab₁, convexCombPair_zero, hab₂] at h ⊢
-          exfalso
-          rw [← h] at hx
-          exact hx <| IsConvexSet.convexHull.convexCombPair_mem hi hj ..
+      rcases hb₁.eq_or_lt with rfl | hb₁'
+      · simp at hab₁; simp [hab₁]
+      obtain ⟨u, hu, v, hv, huv⟩ := exists_convexCombPair_convexCombPair_eq ha.le hb.le hab
+        ha₁ hb₁ hab₁ ha₂ hb₂ hab₂ _ _ i j
+      rw [Icc_self, Set.mem_singleton_iff] at hu
+      rw [huv, hu, convexCombPair_eq_left _ (by positivity) _] at h
+      exact (hx <| h ▸ (Icc_subset_iff_mem_of_isConvexSet .convexHull ..).2 ⟨hi, hj⟩ hv).elim
   · simp [Set.not_nonempty_iff_eq_empty.mp h]
 
 end IsCancelConvexSpace
