@@ -7,8 +7,6 @@ public section
 
 namespace Convexity
 
-attribute [simp] StdSimplex.nonneg
-
 section Pair
 variable {R M : Type*}
 variable [DivisionSemiring R] [LinearOrder R] [IsStrictOrderedRing R] [ConvexSpace R M]
