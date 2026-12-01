@@ -5,6 +5,7 @@ Authors: Valentina Taylor Cerra, Mara Gruß, Olivia Röhrig, Martin Winter
 -/
 module
 
+public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.Set.Hull
 public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.Set.Lattice
 public import Mathlib.Geometry.Convex.Segment
 
@@ -227,5 +228,35 @@ end Prod
 end IsFaceOf
 
 end Semiring
+
+section IsCancelConvexSpace
+
+variable [DivisionRing R] [LinearOrder R] [IsStrictOrderedRing R]
+
+variable {P : Set X}
+
+variable [ConvexSpace R X] [IsCancelConvexSpace R X]
+
+/-- If a point `x` does not lie in the convex hull of a set `s`, then `{x}` is a face of the convex
+hull of `s` and `{x}`. -/
+lemma IsFaceOf.singleton_convexHull_insert {s : Set X} {x : X} (hx : x ∉ convexHull R s) :
+    IsFaceOf R {x} (convexHull R (insert x s)) := by
+  by_cases h : s.Nonempty
+  · constructor
+    · exact IsConvexSet.singleton
+    · exact le_trans (by simp) subset_convexHull_self
+    · simp only [convexHull_insert h, Icc, Set.mem_iUnion, Set.mem_ofPred_eq, Ioo,
+        forall_exists_index]
+      rintro x₁ y _ i hi a₁ b₁ ha₁ hb₁ hab₁ rfl j hj a₂ b₂ ha₂ hb₂ hab₂ rfl rfl a b ha hb hab h
+      rcases hb₁.eq_or_lt with rfl | hb₁'
+      · simp at hab₁; simp [hab₁]
+      obtain ⟨u, hu, v, hv, huv⟩ := exists_convexCombPair_convexCombPair_eq ha.le hb.le hab
+        ha₁ hb₁ hab₁ ha₂ hb₂ hab₂ _ _ i j
+      rw [Icc_self, Set.mem_singleton_iff] at hu
+      rw [huv, hu, convexCombPair_eq_left _ (by positivity) _] at h
+      exact (hx <| h ▸ (Icc_subset_iff_mem_of_isConvexSet .convexHull ..).2 ⟨hi, hj⟩ hv).elim
+  · simp [Set.not_nonempty_iff_eq_empty.mp h]
+
+end IsCancelConvexSpace
 
 end Convexity
