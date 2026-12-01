@@ -6,8 +6,7 @@ Authors: Yaël Dillies
 module
 
 public import Mathlib.Geometry.Convex.ConvexSpace.Defs
-
-import Polyhedral.Mathlib.Data.Finsupp.Basic
+public import Polyhedral.Mathlib.Data.Finsupp.Basic
 
 /-!
 # Missing lemmas about convex spaces
