@@ -20,6 +20,26 @@ namespace Convexity
 
 attribute [simp] StdSimplex.nonneg
 
+namespace StdSimplex
+
+variable {R X Y : Type*} [Semiring R] [PartialOrder R] [IsStrictOrderedRing R]
+
+/-- A standard simplex on `Fin 2` is determined by its two weights. -/
+lemma eq_duple_fin_two (w : StdSimplex R (Fin 2)) :
+    w = .duple 0 1 (w.weights_nonneg 0) (w.weights_nonneg 1) w.total_fin_two :=
+  ext <| Finsupp.ext <| Fin.forall_fin_two.mpr ⟨by simp, by simp⟩
+
+/-- A standard simplex on `Fin 2` is determined by its weight at `0`. -/
+lemma ext_fin_two {w₁ w₂ : StdSimplex R (Fin 2)} (h : w₁.weights 0 = w₂.weights 0) : w₁ = w₂ :=
+  ext <| Finsupp.ext <| Fin.forall_fin_two.mpr
+    ⟨h, add_left_cancel <| by rw [total_fin_two, h, total_fin_two]⟩
+
+/-- Mapping a standard simplex along an injective map is injective. -/
+lemma map_injective {f : X → Y} (hf : f.Injective) : Function.Injective (map (R := R) f) :=
+  fun _ _ h ↦ ext <| Finsupp.mapDomain_injective hf congr(weights $h)
+
+end StdSimplex
+
 section iConvexComb
 variable {R M I : Type*}
 variable [Semiring R] [PartialOrder R] [IsStrictOrderedRing R] [ConvexSpace R M]
@@ -136,5 +156,36 @@ end
 end IsCancelConvexSpace
 
 -- end PR #43261
+
+section IsCancelConvexSpace
+
+variable {R X : Type*} [PartialOrder R] [Semiring R] [IsStrictOrderedRing R] [ExistsAddOfLE R]
+  [ConvexSpace R X] [IsCancelConvexSpace R X]
+
+/-- In a cancellative convex space, two convex combinations of `x` and `y` with weights `a < b` on
+`x` agree only if `x = y`. See `eq_of_convexCombPair_eq_of_ne` for linearly ordered scalars. -/
+lemma eq_of_convexCombPair_eq_of_lt {a a' b b' : R} {ha : 0 ≤ a} {ha' : 0 ≤ a'}
+    {haa' : a + a' = 1} {hb : 0 ≤ b} {hb' : 0 ≤ b'} {hbb' : b + b' = 1} (hab : a < b) {x y : X}
+    (h : convexCombPair a a' ha ha' haa' x y = convexCombPair b b' hb hb' hbb' x y) : x = y := by
+  obtain ⟨d, rfl⟩ := exists_add_of_le hab.le
+  obtain rfl : a' = d + b' := add_left_cancel (a := a) <| by rw [haa', ← hbb', add_assoc]
+  refine eq_of_sConvexComb (w := .single x a + .single y b') (pos_of_lt_add_right hab) ?_ ?_ h.symm
+    <;> simp [Finsupp.single_add, add_assoc, add_left_comm]
+
+end IsCancelConvexSpace
+
+section LinearOrder
+
+variable {R X : Type*} [Semiring R] [LinearOrder R] [IsStrictOrderedRing R] [ExistsAddOfLE R]
+  [ConvexSpace R X] [IsCancelConvexSpace R X]
+
+/-- In a cancellative convex space, two convex combinations of `x` and `y` with different weights
+agree only if `x = y`. -/
+lemma eq_of_convexCombPair_eq_of_ne {a a' b b' : R} {ha : 0 ≤ a} {ha' : 0 ≤ a'}
+    {haa' : a + a' = 1} {hb : 0 ≤ b} {hb' : 0 ≤ b'} {hbb' : b + b' = 1} (hab : a ≠ b) {x y : X}
+    (h : convexCombPair a a' ha ha' haa' x y = convexCombPair b b' hb hb' hbb' x y) : x = y :=
+  hab.lt_or_gt.elim (eq_of_convexCombPair_eq_of_lt · h) (eq_of_convexCombPair_eq_of_lt · h.symm)
+
+end LinearOrder
 
 end Convexity
