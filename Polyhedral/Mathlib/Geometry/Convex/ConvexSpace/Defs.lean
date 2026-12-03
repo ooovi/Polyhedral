@@ -34,6 +34,11 @@ lemma ext_fin_two {w₁ w₂ : StdSimplex R (Fin 2)} (h : w₁.weights 0 = w₂.
   ext <| Finsupp.ext <| Fin.forall_fin_two.mpr
     ⟨h, add_left_cancel <| by rw [total_fin_two, h, total_fin_two]⟩
 
+/-- A standard simplex on `Fin 2` is determined by its weight at `1`. -/
+lemma ext_fin_two' {w₁ w₂ : StdSimplex R (Fin 2)} (h : w₁.weights 1 = w₂.weights 1) : w₁ = w₂ :=
+  ext <| Finsupp.ext <| Fin.forall_fin_two.mpr
+    ⟨add_right_cancel <| by rw [total_fin_two, h, total_fin_two], h⟩
+
 /-- Mapping a standard simplex along an injective map is injective. -/
 lemma map_injective {f : X → Y} (hf : f.Injective) : Function.Injective (map (R := R) f) :=
   fun _ _ h ↦ ext <| Finsupp.mapDomain_injective hf congr(weights $h)

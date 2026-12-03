@@ -74,11 +74,10 @@ variable {X}
 /-- A singleton is a simplex. -/
 @[simp] protected lemma singleton (x : X) : IsSimplex R {x} :=
   ⟨{x}, by simp, by simp⟩
-  
+
 /-- A set with at most one point is a simplex. -/
-lemma subsingleton {P : Set X} (hP : P.Subsingleton) : IsSimplex R P := by
-  obtain rfl | ⟨x, rfl⟩ := hP.eq_empty_or_singleton
-  exacts [.empty R X, .singleton R x]
+lemma subsingleton {P : Set X} (hP : P.Subsingleton) : IsSimplex R P :=
+  hP.induction_on (by simp) (by simp)
 
 end IsSimplex
 
