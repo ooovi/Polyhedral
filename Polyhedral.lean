@@ -1,4 +1,4 @@
-module  -- shake: keep-all --deprecated_module: ignore
+module -- shake: keep-all -- deprecated_module: ignore
 
 public import Polyhedral.Mathlib.Algebra.Group.Pointwise.SetLike.Basic
 public import Polyhedral.Mathlib.Algebra.Group.Pointwise.SetLike.Scalar
@@ -46,6 +46,7 @@ public import Polyhedral.Mathlib.Geometry.Convex.Cone.Pointed.SubMulActionWithZe
 public import Polyhedral.Mathlib.Geometry.Convex.Cone.Pointed.VPolyhedral.Basic
 public import Polyhedral.Mathlib.Geometry.Convex.Cone.Pointed.VPolyhedral.Faces
 public import Polyhedral.Mathlib.Geometry.Convex.Cone.Pointed.VPolyhedral.Lattice
+public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.AffineIndependent
 public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.AffineSpace
 public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.Defs
 public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.Homogenization
@@ -59,6 +60,7 @@ public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.Polytope.Grounded
 public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.Polytope.Homogenization
 public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.Polytope.Lattice
 public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.Polytope.Pointwise
+public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.Polytope.Simplex
 public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.Set.Face.Basic
 public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.Set.Face.Homogenization
 public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.Set.Face.Lattice
