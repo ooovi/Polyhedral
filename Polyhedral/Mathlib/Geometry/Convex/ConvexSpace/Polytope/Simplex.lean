@@ -45,7 +45,7 @@ def IsSimplex (P : Set X) : Prop :=
 variable {R}
 
 /-- The convex hull of an affinely independent finite set is a simplex. -/
-lemma IsAffineIndepOn.isSimplex {t : Finset X} (ht : IsAffineIndepOn R id (t : Set X)) :
+lemma IsAffineIndepOn.isSimplex_convexHull {t : Finset X} (ht : IsAffineIndepOn R id (t : Set X)) :
     IsSimplex R (convexHull R (t : Set X)) :=
   ⟨t, ht, rfl⟩
 
@@ -71,14 +71,14 @@ variable (R X)
 
 variable {X}
 
+/-- A singleton is a simplex. -/
+@[simp] protected lemma singleton (x : X) : IsSimplex R {x} :=
+  ⟨{x}, by simp, by simp⟩
+  
 /-- A set with at most one point is a simplex. -/
 lemma subsingleton {P : Set X} (hP : P.Subsingleton) : IsSimplex R P := by
   obtain rfl | ⟨x, rfl⟩ := hP.eq_empty_or_singleton
-  exacts [.empty R X, ⟨{x}, by simp, by simp⟩]
-
-/-- A singleton is a simplex. -/
-@[simp] protected lemma singleton (x : X) : IsSimplex R {x} :=
-  .subsingleton R Set.subsingleton_singleton
+  exacts [.empty R X, .singleton R x]
 
 end IsSimplex
 
