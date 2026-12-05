@@ -71,40 +71,37 @@ lemma convexHull_zero_one_eq_Icc [ExistsAddOfLE R] :
 
 end Semiring
 
-section Semifield
+section DivisionRing
 
-variable [Semifield R] [LinearOrder R] [IsStrictOrderedRing R] [PosMulReflectLT R]
+variable {𝕜} [DivisionRing 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
 
-variable (R)
-
-lemma Icc_subset_convexHull [ExistsAddOfLE R] (a b : R) :
-    Set.Icc a b ⊆ convexHull R ({a, b} : Set R) := by
-  rintro x ⟨hxa, hxb⟩
-  obtain ⟨c, hc, hxc⟩ := exists_nonneg_add_of_le hxa
-  obtain ⟨d, hd, hxd⟩ := exists_nonneg_add_of_le hxb
-  by_cases h : c + d = 0
-  · have hc0 : c = 0 := (add_eq_zero_iff_of_nonneg hc hd).mp h |>.1
-    have hx : x = a := by simpa [hc0] using hxc.symm
-    rw [hx]
-    exact subset_convexHull_self (by simp)
-  · let e := (c + d)⁻¹
-    have he : 0 ≤ e := inv_nonneg.mpr (add_nonneg hc hd)
-    have hunit : (c + d) * e = 1 := mul_inv_cancel₀ h
-    have hp : 0 ≤ d * e := mul_nonneg hd he
-    have hq : 0 ≤ c * e := mul_nonneg hc he
-    have hpq : d * e + c * e = 1 := by rw [← add_mul, add_comm d c, hunit]
-    refine mem_convexHull_pair_of_weights R hp hq hpq ?_
-    calc
-      d * e * a + c * e * b = (a + c) * ((c + d) * e) := by
-        rw [← hxd, ← hxc]
-        ring
-      _ = x := by rw [hunit, mul_one, ← hxc]
+variable (𝕜) in
+/-- In a linearly ordered division ring, an interval lies in the convex hull of its endpoints. -/
+lemma Icc_subset_convexHull_pair (a b : 𝕜) : Set.Icc a b ⊆ convexHull 𝕜 {a, b} := by
+  rintro x ⟨hax, hxb⟩
+  have hba := sub_nonneg.2 (hax.trans hxb)
+  convert IsConvexSet.convexHull.convexCombPair_mem (subset_convexHull_self (Set.mem_insert a {b}))
+    (subset_convexHull_self (Set.mem_insert_of_mem a rfl))
+    (sub_nonneg.2 (div_le_one_of_le₀ (sub_le_sub_right hxb a) hba))
+    (div_nonneg (sub_nonneg.2 hax) hba) (sub_add_cancel _ _)
+  rw [convexCombPair_eq_sum, smul_eq_mul, smul_eq_mul, sub_mul, one_mul, sub_add_eq_add_sub,
+    add_sub_assoc, ← mul_sub, div_mul_cancel_of_imp, add_sub_cancel]
+  exact fun h ↦ sub_eq_zero.2 <| le_antisymm (sub_eq_zero.1 h ▸ hxb) hax
 
 @[simp]
-lemma convexHull_pair_eq_Icc [ExistsAddOfLE R]
-    (a b : R) (hab : a ≤ b) : convexHull R ({a, b} : Set R) = Set.Icc a b :=
-  Set.Subset.antisymm (convexHull_pair_subset_Icc_of_le R a b hab)
-    (Icc_subset_convexHull R a b)
+lemma convexHull_pair_eq_Icc (a b : 𝕜) (hab : a ≤ b) : convexHull 𝕜 {a, b} = Set.Icc a b :=
+  Set.Subset.antisymm (convexHull_pair_subset_Icc_of_le 𝕜 a b hab)
+    (Icc_subset_convexHull_pair 𝕜 a b)
 
-end Semifield
+/-- In a linearly ordered division ring, the convex hull of a nonempty finite set is the convex hull
+of its minimum and maximum. -/
+lemma _root_.Finset.convexHull_eq_convexHull_min'_max' (s : Finset 𝕜) (hs : s.Nonempty) :
+    convexHull 𝕜 (s : Set 𝕜) = convexHull 𝕜 {s.min' hs, s.max' hs} := by
+  apply le_antisymm
+  · refine convexHull_min ?_ .convexHull
+    exact (fun x hx ↦ Icc_subset_convexHull_pair 𝕜 _ _ ⟨s.min'_le x hx, s.le_max' x hx⟩)
+  · exact convexHull_mono (Set.pair_subset (s.min'_mem hs) (s.max'_mem hs))
+
+end DivisionRing
+
 end Convexity

@@ -5,8 +5,12 @@ Authors: Matt Dupraz, John Maar, kilianar, benni078
 -/
 module
 
+public import Mathlib.LinearAlgebra.Dimension.Basic
 public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.AffineIndependent
-public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.Polytope.Basic
+
+import Mathlib.LinearAlgebra.Basis.VectorSpace
+import Mathlib.LinearAlgebra.Dimension.FreeAndStrongRankCondition
+import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.Set.Order
 
 /-!
 # Simplices in convex spaces
@@ -85,6 +89,8 @@ end Semiring
 
 section LinearOrder
 
+section Semiring
+
 variable [Semiring R] [LinearOrder R] [IsStrictOrderedRing R] [ExistsAddOfLE R]
 variable [ConvexSpace R X] [IsCancelConvexSpace R X]
 
@@ -92,6 +98,27 @@ variable (R) in
 /-- In a cancellative convex space, the convex hull of two points is a simplex. -/
 lemma IsSimplex.convexHull_pair (x y : X) : IsSimplex R (convexHull R {x, y}) := by
   classical exact ⟨{x, y}, by simpa using isAffineIndepOn_pair R x y, by simp⟩
+
+end Semiring
+
+section DivisionRing
+
+variable {𝕜 V} [DivisionRing 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+variable [AddCommGroup V] [Module 𝕜 V] [ConvexSpace 𝕜 V] [IsModuleConvexSpace 𝕜 V]
+
+/-- In a module of rank at most one, every polytope is a simplex. -/
+lemma IsPolytope.isSimplex_of_rank_le_one {P : Set V} (hP : IsPolytope 𝕜 P)
+    (h : Module.rank 𝕜 V ≤ 1) : IsSimplex 𝕜 P := by
+  obtain ⟨t, rfl⟩ := hP
+  obtain ⟨v, hv⟩ := rank_le_one_iff.mp h
+  choose c hc using hv
+  obtain rfl | ht := t.eq_empty_or_nonempty
+  · simp
+  have hg : IsAffineMap 𝕜 (· • v : 𝕜 → V) := .linearMap (.toSpanSingleton 𝕜 V v)
+  have := congr_arg ((· • v) '' ·) <| (t.image c).convexHull_eq_convexHull_min'_max' (ht.image c)
+  simp_all [hg.image_convexHull, Set.image_image, IsSimplex.convexHull_pair]
+
+end DivisionRing
 
 end LinearOrder
 
