@@ -6,7 +6,7 @@ Authors: Matt Dupraz, John Maar, kilianar, benni078
 module
 
 public import Mathlib.LinearAlgebra.Dimension.Basic
-public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.AffineIndependent
+public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.AffineIndep
 
 import Mathlib.LinearAlgebra.Basis.VectorSpace
 import Mathlib.LinearAlgebra.Dimension.FreeAndStrongRankCondition

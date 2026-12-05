@@ -46,7 +46,7 @@ public import Polyhedral.Mathlib.Geometry.Convex.Cone.Pointed.SubMulActionWithZe
 public import Polyhedral.Mathlib.Geometry.Convex.Cone.Pointed.VPolyhedral.Basic
 public import Polyhedral.Mathlib.Geometry.Convex.Cone.Pointed.VPolyhedral.Faces
 public import Polyhedral.Mathlib.Geometry.Convex.Cone.Pointed.VPolyhedral.Lattice
-public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.AffineIndependent
+public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.AffineIndep
 public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.AffineSpace
 public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.Defs
 public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.Homogenization
