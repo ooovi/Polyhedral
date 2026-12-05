@@ -30,12 +30,12 @@ lemma eq_duple_fin_two (w : StdSimplex R (Fin 2)) :
   ext <| Finsupp.ext <| Fin.forall_fin_two.mpr ⟨by simp, by simp⟩
 
 /-- A standard simplex on `Fin 2` is determined by its weight at `0`. -/
-lemma ext_fin_two {w₁ w₂ : StdSimplex R (Fin 2)} (h : w₁.weights 0 = w₂.weights 0) : w₁ = w₂ :=
+lemma ext_fin_two_zero {w₁ w₂ : StdSimplex R (Fin 2)} (h : w₁.weights 0 = w₂.weights 0) : w₁ = w₂ :=
   ext <| Finsupp.ext <| Fin.forall_fin_two.mpr
     ⟨h, add_left_cancel <| by rw [total_fin_two, h, total_fin_two]⟩
 
 /-- A standard simplex on `Fin 2` is determined by its weight at `1`. -/
-lemma ext_fin_two' {w₁ w₂ : StdSimplex R (Fin 2)} (h : w₁.weights 1 = w₂.weights 1) : w₁ = w₂ :=
+lemma ext_fin_two_one {w₁ w₂ : StdSimplex R (Fin 2)} (h : w₁.weights 1 = w₂.weights 1) : w₁ = w₂ :=
   ext <| Finsupp.ext <| Fin.forall_fin_two.mpr
     ⟨add_right_cancel <| by rw [total_fin_two, h, total_fin_two], h⟩
 

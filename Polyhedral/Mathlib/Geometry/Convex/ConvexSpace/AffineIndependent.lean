@@ -84,7 +84,7 @@ variable [ConvexSpace R X] [IsCancelConvexSpace R X]
 /-- Two points of a cancellative convex space are affinely independent iff they are distinct. -/
 lemma isAffineIndependent_pair_iff {x y : X} : IsAffineIndependent R ![x, y] ↔ x ≠ y := by
   refine ⟨fun h ↦ h.injective.ne Fin.zero_ne_one,
-    fun hxy w₁ w₂ h ↦ StdSimplex.ext_fin_two <| by_contra fun hne ↦ hxy ?_⟩
+    fun hxy w₁ w₂ h ↦ StdSimplex.ext_fin_two_zero <| by_contra fun hne ↦ hxy ?_⟩
   rw [w₁.eq_duple_fin_two, w₂.eq_duple_fin_two] at h
   exact eq_of_convexCombPair_eq_of_ne hne (by simpa [iConvexComb_duple] using h)
 
