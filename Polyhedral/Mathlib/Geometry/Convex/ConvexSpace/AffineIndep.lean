@@ -49,11 +49,12 @@ def IsAffineIndepOn (p : ι → X) (s : Set ι) : Prop :=
   IsAffineIndep R fun x : s ↦ p x
 
 /-- A family with at most one point is affinely independent. -/
-lemma isAffineIndep_of_subsingleton [Subsingleton ι] (p : ι → X) : IsAffineIndep R p :=
+@[nontriviality]
+lemma IsAffineIndep.of_subsingleton [Subsingleton ι] (p : ι → X) : IsAffineIndep R p :=
   fun _ _ _ ↦ Subsingleton.elim _ _
 
 @[simp]
-lemma isAffineIndepOn_empty (p : ι → X) : IsAffineIndepOn R p ∅ :=
+protected lemma IsAffineIndepOn.empty (p : ι → X) : IsAffineIndepOn R p ∅ :=
   isAffineIndep_of_subsingleton R _
 
 @[simp]
@@ -105,13 +106,13 @@ lemma isAffineIndepOn_pair_iff {p : ι → X} {i j : ι} (hij : i ≠ j) :
 
 /-- In a cancellative convex space, two points are affinely independent as a set. Note that the
 set is a singleton if `x = y`. -/
-lemma isAffineIndepOn_pair (x y : X) : IsAffineIndepOn R id {x, y} := by
+lemma IsAffineIndepOn.pair (x y : X) : IsAffineIndepOn R id {x, y} := by
   obtain rfl | hxy := eq_or_ne x y
   · simp
   · exact (isAffineIndepOn_pair_iff R hxy).mpr hxy
 
 /-- Two distinct points of a cancellative convex space are affinely independent. -/
-lemma isAffineIndep_of_ne {x y : X} (h : x ≠ y) : IsAffineIndep R ![x, y] :=
+lemma IsAffineIndep.of_ne {x y : X} (h : x ≠ y) : IsAffineIndep R ![x, y] :=
   isAffineIndep_pair_iff.mpr h
 
 end LinearOrder
