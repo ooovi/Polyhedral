@@ -71,13 +71,13 @@ variable (R X)
 
 /-- The empty set is a simplex. -/
 @[simp] protected lemma empty : IsSimplex R (∅ : Set X) :=
-  ⟨∅, by simp, by simp⟩
+  ⟨∅, by simp⟩
 
 variable {X}
 
 /-- A singleton is a simplex. -/
 @[simp] protected lemma singleton (x : X) : IsSimplex R {x} :=
-  ⟨{x}, by simp, by simp⟩
+  ⟨{x}, by simp⟩
 
 /-- A set with at most one point is a simplex. -/
 lemma subsingleton {P : Set X} (hP : P.Subsingleton) : IsSimplex R P :=
@@ -97,7 +97,7 @@ variable [ConvexSpace R X] [IsCancelConvexSpace R X]
 variable (R) in
 /-- In a cancellative convex space, the convex hull of two points is a simplex. -/
 lemma IsSimplex.convexHull_pair (x y : X) : IsSimplex R (convexHull R {x, y}) := by
-  classical exact ⟨{x, y}, by simpa using isAffineIndepOn_pair R x y, by simp⟩
+  classical exact ⟨{x, y}, by simpa using IsAffineIndepOn.pair R x y, by simp⟩
 
 end Semiring
 

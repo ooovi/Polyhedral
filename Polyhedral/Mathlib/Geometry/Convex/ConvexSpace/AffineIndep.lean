@@ -55,11 +55,11 @@ lemma IsAffineIndep.of_subsingleton [Subsingleton ι] (p : ι → X) : IsAffineI
 
 @[simp]
 protected lemma IsAffineIndepOn.empty (p : ι → X) : IsAffineIndepOn R p ∅ :=
-  isAffineIndep_of_subsingleton R _
+  .of_subsingleton R _
 
 @[simp]
-lemma IsAffineIndepOn.singleton (p : ι → X) (i : ι) : IsAffineIndepOn R p {i} :=
-  isAffineIndep_of_subsingleton R _
+protected lemma IsAffineIndepOn.singleton (p : ι → X) (i : ι) : IsAffineIndepOn R p {i} :=
+  .of_subsingleton R _
 
 variable {R}
 
@@ -81,6 +81,7 @@ variable [Semiring R] [LinearOrder R] [IsStrictOrderedRing R] [ExistsAddOfLE R]
 variable [ConvexSpace R X] [IsCancelConvexSpace R X]
 
 /-- Two points of a cancellative convex space are affinely independent iff they are distinct. -/
+@[simp]
 lemma isAffineIndep_pair_iff {x y : X} : IsAffineIndep R ![x, y] ↔ x ≠ y := by
   refine ⟨fun h ↦ h.injective.ne Fin.zero_ne_one,
     fun hxy w₁ w₂ h ↦ StdSimplex.ext_fin_two_zero <| by_contra fun hne ↦ hxy ?_⟩
@@ -89,27 +90,27 @@ lemma isAffineIndep_pair_iff {x y : X} : IsAffineIndep R ![x, y] ↔ x ≠ y := 
 
 variable (R)
 
-/-- In a cancellative convex space, a family restricted to two distinct indices is affinely
-independent iff the two points are distinct. -/
-lemma isAffineIndepOn_pair_iff {p : ι → X} {i j : ι} (hij : i ≠ j) :
-    IsAffineIndepOn R p {i, j} ↔ p i ≠ p j := by
-  refine ⟨fun h ↦ h.injective.ne (a₁ := ⟨i, by simp⟩) (a₂ := ⟨j, by simp⟩) (by simpa), ?_⟩
-  intro hp
+/-- In a cancellative convex space, a family restricted to a pair of indices is affinely
+independent iff it is injective on that pair. -/
+lemma isAffineIndepOn_pair_iff {p : ι → X} {i j : ι} :
+    IsAffineIndepOn R p {i, j} ↔ (p i = p j → i = j) := by
   classical
+  refine ⟨fun h ↦ Set.injOn_pair.1 (Set.injOn_iff_injective.2 h.injective), fun hp ↦ ?_⟩
+  obtain rfl | hij := eq_or_ne i j
+  · rw [Set.pair_eq_singleton]; exact .singleton ..
   have he : (fun z : ({i, j} : Set ι) ↦ p z) =
       ![p i, p j] ∘ fun z ↦ if z.val = i then 0 else 1 := by
     ext ⟨z, rfl | rfl⟩ <;> simp [hij.symm]
   rw [IsAffineIndepOn, he]
-  have hinj : (fun z : ({i, j} : Set ι) ↦ p z).Injective :=
-    (Set.injOn_pair.2 (absurd · hp)).injective
-  exact (isAffineIndep_pair_iff.mpr hp).comp_embedding ⟨_, (he ▸ hinj).of_comp⟩
+  have hinj : (fun z : ({i, j} : Set ι) ↦ p z).Injective := (Set.injOn_pair.2 hp).injective
+  exact (isAffineIndep_pair_iff.mpr (mt hp hij)).comp_embedding ⟨_, (he ▸ hinj).of_comp⟩
 
 /-- In a cancellative convex space, two points are affinely independent as a set. Note that the
 set is a singleton if `x = y`. -/
 lemma IsAffineIndepOn.pair (x y : X) : IsAffineIndepOn R id {x, y} := by
   obtain rfl | hxy := eq_or_ne x y
   · simp
-  · exact (isAffineIndepOn_pair_iff R hxy).mpr hxy
+  · exact (isAffineIndepOn_pair_iff R).mpr (by simp)
 
 /-- Two distinct points of a cancellative convex space are affinely independent. -/
 lemma IsAffineIndep.of_ne {x y : X} (h : x ≠ y) : IsAffineIndep R ![x, y] :=
