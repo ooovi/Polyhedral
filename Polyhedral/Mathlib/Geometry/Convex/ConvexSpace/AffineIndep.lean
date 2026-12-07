@@ -75,7 +75,7 @@ into the index type with the original family. -/
 @[to_fun (attr := fun_prop)]
 lemma IsAffineIndep.comp_injective {κ : Type*} {p : ι → X} (hp : IsAffineIndep R p) {f : κ → ι}
     (hf : f.Injective) : IsAffineIndep R (p ∘ f) :=
-  fun _ _ h ↦ StdSimplex.map_injective_iff.mp hf <| hp <| by simpa [Function.comp_def] using h
+  fun _ _ h ↦ StdSimplex.map_injective_iff.mpr hf <| hp <| by simpa [Function.comp_def] using h
 
 end Semiring
 
