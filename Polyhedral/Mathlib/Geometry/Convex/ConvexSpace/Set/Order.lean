@@ -75,9 +75,13 @@ section DivisionRing
 
 variable {𝕜} [DivisionRing 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
 
-variable (𝕜) in
-/-- In a linearly ordered division ring, an interval lies in the convex hull of its endpoints. -/
-lemma Icc_subset_convexHull_pair (a b : 𝕜) : Set.Icc a b ⊆ convexHull 𝕜 {a, b} := by
+@[simp]
+lemma convexHull_pair_eq_uIcc (a b : 𝕜) : convexHull 𝕜 {a, b} = Set.uIcc a b := by
+  wlog h : a ≤ b
+  · rw [Set.pair_comm, Set.uIcc_comm]
+    exact this b a (not_le.1 h).le
+  rw [Set.uIcc_of_le h]
+  refine (convexHull_pair_subset_Icc_of_le 𝕜 a b h).antisymm ?_
   rintro x ⟨hax, hxb⟩
   have hba := sub_nonneg.2 (hax.trans hxb)
   convert IsConvexSet.convexHull.convexCombPair_mem (subset_convexHull_self (Set.mem_insert a {b}))
@@ -88,18 +92,14 @@ lemma Icc_subset_convexHull_pair (a b : 𝕜) : Set.Icc a b ⊆ convexHull 𝕜 
     add_sub_assoc, ← mul_sub, div_mul_cancel_of_imp, add_sub_cancel]
   exact fun h ↦ sub_eq_zero.2 <| le_antisymm (sub_eq_zero.1 h ▸ hxb) hax
 
-@[simp]
-lemma convexHull_pair_eq_Icc (a b : 𝕜) (hab : a ≤ b) : convexHull 𝕜 {a, b} = Set.Icc a b :=
-  Set.Subset.antisymm (convexHull_pair_subset_Icc_of_le 𝕜 a b hab)
-    (Icc_subset_convexHull_pair 𝕜 a b)
-
 /-- In a linearly ordered division ring, the convex hull of a nonempty finite set is the convex hull
 of its minimum and maximum. -/
 lemma _root_.Finset.convexHull_eq_convexHull_min'_max' (s : Finset 𝕜) (hs : s.Nonempty) :
     convexHull 𝕜 (s : Set 𝕜) = convexHull 𝕜 {s.min' hs, s.max' hs} := by
   apply le_antisymm
   · refine convexHull_min ?_ .convexHull
-    exact (fun x hx ↦ Icc_subset_convexHull_pair 𝕜 _ _ ⟨s.min'_le x hx, s.le_max' x hx⟩)
+    intro x hx
+    simp [convexHull_pair_eq_uIcc, Set.mem_uIcc, s.min'_le x hx, s.le_max' x hx]
   · exact convexHull_mono (Set.pair_subset (s.min'_mem hs) (s.max'_mem hs))
 
 end DivisionRing

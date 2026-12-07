@@ -9,6 +9,7 @@ public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.Polytope.Basic
 public import Mathlib.Data.Finset.Insert
 public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.Defs
 public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Tactic.FunProp
 
 /-!
 # Affine independence in convex spaces
@@ -48,6 +49,8 @@ elements of `s` are affinely independent over `R`. -/
 def IsAffineIndepOn (p : ι → X) (s : Set ι) : Prop :=
   IsAffineIndep R fun x : s ↦ p x
 
+attribute [fun_prop] IsAffineIndep
+
 /-- A family with at most one point is affinely independent. -/
 @[nontriviality]
 lemma IsAffineIndep.of_subsingleton [Subsingleton ι] (p : ι → X) : IsAffineIndep R p :=
@@ -69,9 +72,10 @@ protected lemma IsAffineIndep.injective {p : ι → X} (hp : IsAffineIndep R p) 
 
 /-- If a family is affinely independent, so is any subfamily given by composition of an embedding
 into the index type with the original family. -/
-lemma IsAffineIndep.comp_embedding {κ : Type*} (f : κ ↪ ι) {p : ι → X} (hp : IsAffineIndep R p) :
-    IsAffineIndep R (p ∘ f) := fun _ _ h ↦
-  StdSimplex.map_injective f.injective <| hp <| by simpa [Function.comp_def] using h
+@[to_fun (attr := fun_prop)]
+lemma IsAffineIndep.comp_injective {κ : Type*} {p : ι → X} (hp : IsAffineIndep R p) {f : κ → ι}
+    (hf : f.Injective) : IsAffineIndep R (p ∘ f) :=
+  fun _ _ h ↦ StdSimplex.map_injective_iff.mp hf <| hp <| by simpa [Function.comp_def] using h
 
 end Semiring
 
@@ -103,7 +107,7 @@ lemma isAffineIndepOn_pair_iff {p : ι → X} {i j : ι} :
     ext ⟨z, rfl | rfl⟩ <;> simp [hij.symm]
   rw [IsAffineIndepOn, he]
   have hinj : (fun z : ({i, j} : Set ι) ↦ p z).Injective := (Set.injOn_pair.2 hp).injective
-  exact (isAffineIndep_pair_iff.mpr (mt hp hij)).comp_embedding ⟨_, (he ▸ hinj).of_comp⟩
+  exact (isAffineIndep_pair_iff.mpr (mt hp hij)).comp_injective (he ▸ hinj).of_comp
 
 /-- In a cancellative convex space, two points are affinely independent as a set. Note that the
 set is a singleton if `x = y`. -/
@@ -113,8 +117,7 @@ lemma IsAffineIndepOn.pair (x y : X) : IsAffineIndepOn R id {x, y} := by
   · exact (isAffineIndepOn_pair_iff R).mpr (by simp)
 
 /-- Two distinct points of a cancellative convex space are affinely independent. -/
-lemma IsAffineIndep.of_ne {x y : X} (h : x ≠ y) : IsAffineIndep R ![x, y] :=
-  isAffineIndep_pair_iff.mpr h
+alias ⟨_, IsAffineIndep.of_ne⟩ := isAffineIndep_pair_iff
 
 end LinearOrder
 

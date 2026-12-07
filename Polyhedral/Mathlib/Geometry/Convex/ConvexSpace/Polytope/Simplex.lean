@@ -49,9 +49,9 @@ def IsSimplex (P : Set X) : Prop :=
 variable {R}
 
 /-- The convex hull of an affinely independent finite set is a simplex. -/
-lemma IsAffineIndepOn.isSimplex_convexHull {t : Finset X} (ht : IsAffineIndepOn R id (t : Set X)) :
-    IsSimplex R (convexHull R (t : Set X)) :=
-  ⟨t, ht, rfl⟩
+lemma IsAffineIndepOn.isSimplex_convexHull {t : Set X} (ht : t.Finite)
+    (h : IsAffineIndepOn R id t) : IsSimplex R (convexHull R t) :=
+  ⟨ht.toFinset, by simpa using h, by simp⟩
 
 namespace IsSimplex
 
@@ -80,7 +80,7 @@ variable {X}
   ⟨{x}, by simp⟩
 
 /-- A set with at most one point is a simplex. -/
-lemma subsingleton {P : Set X} (hP : P.Subsingleton) : IsSimplex R P :=
+lemma of_subsingleton {P : Set X} (hP : P.Subsingleton) : IsSimplex R P :=
   hP.induction_on (by simp) (by simp)
 
 end IsSimplex
@@ -96,8 +96,8 @@ variable [ConvexSpace R X] [IsCancelConvexSpace R X]
 
 variable (R) in
 /-- In a cancellative convex space, the convex hull of two points is a simplex. -/
-lemma IsSimplex.convexHull_pair (x y : X) : IsSimplex R (convexHull R {x, y}) := by
-  classical exact ⟨{x, y}, by simpa using IsAffineIndepOn.pair R x y, by simp⟩
+lemma IsSimplex.convexHull_pair (x y : X) : IsSimplex R (convexHull R {x, y}) :=
+  IsAffineIndepOn.isSimplex_convexHull (Set.toFinite {x, y}) (IsAffineIndepOn.pair R x y)
 
 end Semiring
 
@@ -116,7 +116,9 @@ lemma IsPolytope.isSimplex_of_rank_le_one {P : Set V} (hP : IsPolytope 𝕜 P)
   · simp
   have hg : IsAffineMap 𝕜 (· • v : 𝕜 → V) := .linearMap (.toSpanSingleton 𝕜 V v)
   have := congr_arg ((· • v) '' ·) <| (t.image c).convexHull_eq_convexHull_min'_max' (ht.image c)
-  simp_all [hg.image_convexHull, Set.image_image, IsSimplex.convexHull_pair]
+  simp only [Finset.coe_image, hg.image_convexHull, Set.image_image, hc, Set.image_id',
+    Set.image_pair] at this
+  exact this ▸ IsSimplex.convexHull_pair (R := 𝕜) ..
 
 end DivisionRing
 

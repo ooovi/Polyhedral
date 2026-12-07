@@ -39,9 +39,13 @@ lemma ext_fin_two_one {w₁ w₂ : StdSimplex R (Fin 2)} (h : w₁.weights 1 = w
   ext <| Finsupp.ext <| Fin.forall_fin_two.mpr
     ⟨add_right_cancel <| by rw [total_fin_two, h, total_fin_two], h⟩
 
-/-- Mapping a standard simplex along an injective map is injective. -/
-lemma map_injective {f : X → Y} (hf : f.Injective) : Function.Injective (map (R := R) f) :=
-  fun _ _ h ↦ ext <| Finsupp.mapDomain_injective hf congr(weights $h)
+/-- Injective maps of index types correspond to injective maps of standard simplices. -/
+lemma map_injective_iff {f : X → Y} : f.Injective ↔ (StdSimplex.map (R := R) f).Injective := by
+  constructor
+  · exact fun hf _ _ h ↦ ext <| Finsupp.mapDomain_injective hf congr(weights $h)
+  · intro hf x y hxy
+    have h : single x = single y := hf <| ext <| by simp [map, Finsupp.mapDomain_single, hxy]
+    exact Finsupp.single_left_injective one_ne_zero congr(weights $h)
 
 end StdSimplex
 
