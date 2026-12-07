@@ -101,27 +101,6 @@ lemma IsSimplex.convexHull_pair (x y : X) : IsSimplex R (convexHull R {x, y}) :=
 
 end Semiring
 
-section DivisionRing
-
-variable {𝕜 V} [DivisionRing 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
-variable [AddCommGroup V] [Module 𝕜 V] [ConvexSpace 𝕜 V] [IsModuleConvexSpace 𝕜 V]
-
-/-- In a module of rank at most one, every polytope is a simplex. -/
-lemma IsPolytope.isSimplex_of_rank_le_one {P : Set V} (hP : IsPolytope 𝕜 P)
-    (h : Module.rank 𝕜 V ≤ 1) : IsSimplex 𝕜 P := by
-  obtain ⟨t, rfl⟩ := hP
-  obtain ⟨v, hv⟩ := rank_le_one_iff.mp h
-  choose c hc using hv
-  obtain rfl | ht := t.eq_empty_or_nonempty
-  · simp
-  have hg : IsAffineMap 𝕜 (· • v : 𝕜 → V) := .linearMap (.toSpanSingleton 𝕜 V v)
-  have := congr_arg ((· • v) '' ·) <| (t.image c).convexHull_eq_convexHull_min'_max' (ht.image c)
-  simp only [Finset.coe_image, hg.image_convexHull, Set.image_image, hc, Set.image_id',
-    Set.image_pair] at this
-  exact this ▸ IsSimplex.convexHull_pair (R := 𝕜) ..
-
-end DivisionRing
-
 end LinearOrder
 
 end Convexity
