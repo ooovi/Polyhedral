@@ -40,12 +40,13 @@ lemma ext_fin_two_one {w₁ w₂ : StdSimplex R (Fin 2)} (h : w₁.weights 1 = w
     ⟨add_right_cancel <| by rw [total_fin_two, h, total_fin_two], h⟩
 
 /-- Injective maps of index types correspond to injective maps of standard simplices. -/
-lemma map_injective_iff {f : X → Y} : f.Injective ↔ (StdSimplex.map (R := R) f).Injective := by
+@[simp]
+lemma map_injective_iff {f : X → Y} : (StdSimplex.map (R := R) f).Injective ↔ f.Injective := by
   constructor
-  · exact fun hf _ _ h ↦ ext <| Finsupp.mapDomain_injective hf congr(weights $h)
   · intro hf x y hxy
     have h : single x = single y := hf <| ext <| by simp [map, Finsupp.mapDomain_single, hxy]
     exact Finsupp.single_left_injective one_ne_zero congr(weights $h)
+  · exact fun hf _ _ h ↦ ext <| Finsupp.mapDomain_injective hf congr(weights $h)
 
 end StdSimplex
 
@@ -173,12 +174,15 @@ variable {R X : Type*} [PartialOrder R] [Semiring R] [IsStrictOrderedRing R] [Ex
 
 /-- In a cancellative convex space, two convex combinations of `x` and `y` with weights `a < b` on
 `x` agree only if `x = y`. See `eq_of_convexCombPair_eq_of_ne` for linearly ordered scalars. -/
-lemma eq_of_convexCombPair_eq_of_lt {a a' b b' : R} {ha : 0 ≤ a} {ha' : 0 ≤ a'}
-    {haa' : a + a' = 1} {hb : 0 ≤ b} {hb' : 0 ≤ b'} {hbb' : b + b' = 1} (hab : a < b) {x y : X}
-    (h : convexCombPair a a' ha ha' haa' x y = convexCombPair b b' hb hb' hbb' x y) : x = y := by
-  obtain ⟨d, rfl⟩ := exists_add_of_le hab.le
+lemma eq_of_convexCombPair_eq_of_lt_or_gt {a a' b b' : R} {ha : 0 ≤ a} {ha' : 0 ≤ a'}
+    {haa' : a + a' = 1} {hb : 0 ≤ b} {hb' : 0 ≤ b'} {hbb' : b + b' = 1} (hab : a < b ∨ b < a)
+    {x y : X} (h : convexCombPair a a' ha ha' haa' x y = convexCombPair b b' hb hb' hbb' x y) :
+    x = y := by
+  wlog hlt : a < b generalizing a a' b b'
+  · exact this hab.symm h.symm (hab.resolve_left hlt)
+  obtain ⟨d, rfl⟩ := exists_add_of_le hlt.le
   obtain rfl : a' = d + b' := add_left_cancel (a := a) <| by rw [haa', ← hbb', add_assoc]
-  refine eq_of_sConvexComb (w := .single x a + .single y b') (pos_of_lt_add_right hab) ?_ ?_ h.symm
+  refine eq_of_sConvexComb (w := .single x a + .single y b') (pos_of_lt_add_right hlt) ?_ ?_ h.symm
     <;> simp [Finsupp.single_add, add_assoc, add_left_comm]
 
 end IsCancelConvexSpace
@@ -193,7 +197,7 @@ agree only if `x = y`. -/
 lemma eq_of_convexCombPair_eq_of_ne {a a' b b' : R} {ha : 0 ≤ a} {ha' : 0 ≤ a'}
     {haa' : a + a' = 1} {hb : 0 ≤ b} {hb' : 0 ≤ b'} {hbb' : b + b' = 1} (hab : a ≠ b) {x y : X}
     (h : convexCombPair a a' ha ha' haa' x y = convexCombPair b b' hb hb' hbb' x y) : x = y :=
-  hab.lt_or_gt.elim (eq_of_convexCombPair_eq_of_lt · h) (eq_of_convexCombPair_eq_of_lt · h.symm)
+  eq_of_convexCombPair_eq_of_lt_or_gt hab.lt_or_gt h
 
 end LinearOrder
 

@@ -95,12 +95,13 @@ lemma convexHull_pair_eq_uIcc (a b : 𝕜) : convexHull 𝕜 {a, b} = Set.uIcc a
 /-- In a linearly ordered division ring, the convex hull of a nonempty finite set is the convex hull
 of its minimum and maximum. -/
 lemma _root_.Finset.convexHull_eq_convexHull_min'_max' (s : Finset 𝕜) (hs : s.Nonempty) :
-    convexHull 𝕜 (s : Set 𝕜) = convexHull 𝕜 {s.min' hs, s.max' hs} := by
+    convexHull 𝕜 (s : Set 𝕜) = .Icc (s.min' hs) (s.max' hs) := by
   apply le_antisymm
-  · refine convexHull_min ?_ .convexHull
+  · refine convexHull_min ?_ (.Icc 𝕜 (s.min' hs) (s.max' hs))
     intro x hx
-    simp [convexHull_pair_eq_uIcc, Set.mem_uIcc, s.min'_le x hx, s.le_max' x hx]
-  · exact convexHull_mono (Set.pair_subset (s.min'_mem hs) (s.max'_mem hs))
+    simp [s.min'_le x hx, s.le_max' x hx]
+  · rw [← Set.uIcc_of_le (s.min'_le_max' hs), ← convexHull_pair_eq_uIcc]
+    exact convexHull_mono (Set.pair_subset (s.min'_mem hs) (s.max'_mem hs))
 
 end DivisionRing
 
