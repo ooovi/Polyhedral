@@ -29,6 +29,20 @@ namespace PointedCone
 
 namespace IsFaceOf
 
+section Semiring
+
+variable [Semiring R] [PartialOrder R] [IsOrderedRing R] [IsCancelMulZero R]
+variable [AddCommMonoid M] [Module R M] [Module.IsTorsionFree R M]
+variable {C : PointedCone R M}
+
+/-- The zero cone is a face of every salient cone. -/
+lemma bot_of_salient (hC : C.Salient) : (⊥ : PointedCone R M).IsFaceOf C where
+  le := bot_le
+  mem_of_smul_add_mem hx hy ha hxy :=
+    (smul_eq_zero_iff_right ha.ne').mp (hC _ (C.smul_mem ha.le hx) _ hy hxy)
+
+end Semiring
+
 section Ring
 
 variable [Ring R] [PartialOrder R] [IsOrderedRing R]
