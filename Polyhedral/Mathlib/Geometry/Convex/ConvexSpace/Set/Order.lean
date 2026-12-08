@@ -29,13 +29,13 @@ protected lemma IsConvexSet.Ici (a : X) : IsConvexSet R (Set.Ici a) := by
   rw [← iConvexComb_id' w, ← iConvexComb_const w a]
   exact iConvexComb_le_iConvexComb_of_support fun x hx ↦ hw (by simpa using hx)
 
-protected lemma IsConvexSet.Icc (a b : X) : IsConvexSet R (Set.Icc a b) := by
+protected lemma IsConvexSet.setIcc (a b : X) : IsConvexSet R (Set.Icc a b) := by
   simpa [Set.Ici_inter_Iic] using
     (IsConvexSet.Ici R a).inter (IsConvexSet.Iic R b)
 
 lemma convexHull_pair_subset_Icc_of_le (a b : X) (hab : a ≤ b) :
     convexHull R {a, b} ⊆ Set.Icc a b :=
-  (IsConvexSet.Icc R a b).convexHull_subset_iff.mpr
+  (IsConvexSet.setIcc R a b).convexHull_subset_iff.mpr
     (Set.pair_subset (Set.left_mem_Icc.mpr hab) (Set.right_mem_Icc.mpr hab))
 
 end OrderedConvexSpace
