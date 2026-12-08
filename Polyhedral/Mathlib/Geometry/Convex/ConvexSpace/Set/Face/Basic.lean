@@ -7,7 +7,7 @@ module
 
 public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.Set.Hull
 public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.Set.Lattice
-public import Mathlib.Geometry.Convex.Segment
+public import Polyhedral.Mathlib.Geometry.Convex.Segment
 
 /-!
 # Faces of sets
@@ -231,7 +231,7 @@ end Semiring
 
 section IsCancelConvexSpace
 
-variable [DivisionRing R] [LinearOrder R] [IsStrictOrderedRing R]
+variable [DivisionSemiring R] [LinearOrder R] [IsStrictOrderedRing R]
 
 variable {P : Set X}
 
@@ -241,21 +241,18 @@ variable [ConvexSpace R X] [IsCancelConvexSpace R X]
 hull of `s` and `{x}`. -/
 lemma IsFaceOf.singleton_convexHull_insert {s : Set X} {x : X} (hx : x ∉ convexHull R s) :
     IsFaceOf R {x} (convexHull R (insert x s)) := by
-  by_cases h : s.Nonempty
-  · constructor
-    · exact IsConvexSet.singleton
-    · exact le_trans (by simp) subset_convexHull_self
-    · simp only [convexHull_insert h, Icc, Set.mem_iUnion, Set.mem_ofPred_eq, Ioo,
-        forall_exists_index]
-      rintro x₁ y _ i hi a₁ b₁ ha₁ hb₁ hab₁ rfl j hj a₂ b₂ ha₂ hb₂ hab₂ rfl rfl a b ha hb hab h
-      rcases hb₁.eq_or_lt with rfl | hb₁'
-      · simp at hab₁; simp [hab₁]
-      obtain ⟨u, hu, v, hv, huv⟩ := exists_convexCombPair_convexCombPair_eq ha.le hb.le hab
-        ha₁ hb₁ hab₁ ha₂ hb₂ hab₂ _ _ i j
-      rw [Icc_self, Set.mem_singleton_iff] at hu
-      rw [huv, hu, convexCombPair_eq_left _ (by positivity) _] at h
-      exact (hx <| h ▸ (Icc_subset_iff_mem_of_isConvexSet .convexHull ..).2 ⟨hi, hj⟩ hv).elim
-  · simp [Set.not_nonempty_iff_eq_empty.mp h]
+  obtain rfl | h := s.eq_empty_or_nonempty
+  · simp
+  refine ⟨.singleton, by simpa using subset_convexHull_self (s := insert x s) (.inl rfl), ?_⟩
+  simp only [convexHull_insert h, Set.mem_iUnion, Set.mem_singleton_iff, exists_prop]
+  rintro p q z ⟨i, hi, hp⟩ ⟨j, hj, hq⟩ rfl hz
+  by_contra hpz
+  rw [Icc_symm, ← Ico_insert, Set.mem_insert_iff, or_iff_right hpz] at hp
+  obtain ⟨u, hu, v, hv, _, _, ha, hb, hab, huv⟩ :=
+    exists_mem_Ico_of_mem_Ico_Icc hp (Icc_symm R z j ▸ hq) (Ioo_subset_Ico R p q hz)
+  obtain rfl : v = z := by simpa using hv
+  exact hx <| (convexCombPair_eq_right ha hb hab).1 huv ▸
+    (Icc_subset_iff_mem_of_isConvexSet .convexHull ..).2 ⟨hi, hj⟩ hu
 
 end IsCancelConvexSpace
 

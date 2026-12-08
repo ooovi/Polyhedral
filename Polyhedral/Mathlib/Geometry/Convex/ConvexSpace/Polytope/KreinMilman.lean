@@ -26,7 +26,7 @@ open Convexity ConvexSet
 
 namespace Convexity
 
-section Field
+section DivisionRing
 
 variable [DivisionRing R] [LinearOrder R] [IsStrictOrderedRing R]
 variable [ConvexSpace R X] [IsCancelConvexSpace R X]
@@ -60,10 +60,10 @@ theorem IsPolytope.krein_milman (hP : IsPolytope R P) :
       · exact subset_convexHull_self (mem_coe.mpr (mem_erase.mpr ⟨hne, hy⟩))
     · -- otherwise every generator is a vertex
       push Not at hex
-      refine ⟨t, hP, fun x hxt => ?_⟩
+      refine ⟨t, hP, fun x hxt ↦ ?_⟩
       have h := IsFaceOf.singleton_convexHull_insert (hex x hxt)
       rwa [← coe_insert, insert_erase hxt, hP] at h
 
-end Field
+end DivisionRing
 
 end Convexity

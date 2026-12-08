@@ -68,10 +68,10 @@ lemma convexHull_vadd (s₁ : Set V) (s₂ : Set A) :
 
 end Ring
 
-section DivisionRing
+section DivisionSemiring
 
-variable {𝕜 E : Type*} [DivisionRing 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] [ConvexSpace 𝕜 E]
-  {s t : Set E} {x : E}
+variable {𝕜 E : Type*} [DivisionSemiring 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+  [ConvexSpace 𝕜 E] {s t : Set E} {x : E}
 
 protected theorem IsConvexSet.convexHull_union (hs : IsConvexSet 𝕜 s) (ht : IsConvexSet 𝕜 t)
     (hs₀ : s.Nonempty) (ht₀ : t.Nonempty) :
@@ -103,6 +103,6 @@ theorem convexHull_insert (hs₀ : s.Nonempty) :
   rw [insert_eq, convexHull_union (singleton_nonempty _) hs₀, convexHull_singleton]
   simp
 
-end DivisionRing
+end DivisionSemiring
 
 end Convexity
