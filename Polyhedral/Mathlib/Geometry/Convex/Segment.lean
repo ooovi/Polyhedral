@@ -38,7 +38,7 @@ lemma convexHull_pair_eq_Icc (x y : X) : convexHull R {x, y} = Icc R x y := by
 
 variable (R) in
 /-- A segment is a convex set. -/
-lemma isConvexSet_Icc (x y : X) : IsConvexSet R (Icc R x y) :=
+protected lemma IsConvexSet.Icc (x y : X) : IsConvexSet R (Icc R x y) :=
   convexHull_pair_eq_Icc R x y ▸ .convexHull
 
 end Semiring

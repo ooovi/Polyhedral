@@ -93,7 +93,7 @@ variable [Semiring R] [LinearOrder R] [IsStrictOrderedRing R] [ExistsAddOfLE R]
 variable [ConvexSpace R X] [IsCancelConvexSpace R X]
 
 /-- In a cancellative convex space, the segment between two points is a simplex. -/
-lemma IsSimplex.Icc (x y : X) : IsSimplex R (Icc R x y) :=
+protected lemma IsSimplex.Icc (x y : X) : IsSimplex R (Icc R x y) :=
   convexHull_pair_eq_Icc R x y ▸ IsAffineIndepOn.isSimplex_convexHull (by simp) (.pair R x y)
 
 end Semiring
