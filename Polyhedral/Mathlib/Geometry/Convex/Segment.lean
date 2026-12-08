@@ -51,7 +51,7 @@ variable {𝕜} [DivisionRing 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜
 between its minimum and maximum. -/
 lemma convexHull_eq_Icc_min'_max' (s : Finset 𝕜) (hs : s.Nonempty) :
     convexHull 𝕜 (s : Set 𝕜) = Icc 𝕜 (s.min' hs) (s.max' hs) := by
-  refine (convexHull_min (fun x hx ↦ ?_) (isConvexSet_Icc 𝕜 _ _)).antisymm <|
+  refine (convexHull_min (fun x hx ↦ ?_) (IsConvexSet.Icc 𝕜 _ _)).antisymm <|
     convexHull_pair_eq_Icc 𝕜 (s.min' hs) (s.max' hs) ▸
       convexHull_mono (Set.pair_subset (s.min'_mem hs) (s.max'_mem hs))
   suffices h : ∀ a b : 𝕜, a ≤ x → x ≤ b → x ∈ Icc 𝕜 a b from
