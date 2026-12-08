@@ -101,7 +101,7 @@ lemma Icc_subset_convexHull [ExistsAddOfLE R] (a b : R) :
       _ = x := by rw [hunit, mul_one, ← hxc]
 
 @[simp]
-lemma convexHull_pair_eq_SetIcc [ExistsAddOfLE R]
+lemma convexHull_pair_eq_setIcc [ExistsAddOfLE R]
     (a b : R) (hab : a ≤ b) : convexHull R ({a, b} : Set R) = Set.Icc a b :=
   Set.Subset.antisymm (convexHull_pair_subset_Icc_of_le R a b hab)
     (Icc_subset_convexHull R a b)
