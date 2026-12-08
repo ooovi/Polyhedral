@@ -73,6 +73,7 @@ public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.WithTop
 public import Polyhedral.Mathlib.Geometry.Convex.Fun.Defs
 public import Polyhedral.Mathlib.Geometry.Convex.Fun.Dual
 public import Polyhedral.Mathlib.Geometry.Convex.Hull
+public import Polyhedral.Mathlib.Geometry.Convex.Segment
 public import Polyhedral.Mathlib.Geometry.Convex.Set
 public import Polyhedral.Mathlib.GroupTheory.GroupAction.SubMulActionWithZero
 public import Polyhedral.Mathlib.GroupTheory.GroupAction.SubMulActionWithZero.Closure

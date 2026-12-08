@@ -5,12 +5,10 @@ Authors: Matt Dupraz, John Maar, kilianar, benni078
 -/
 module
 
-public import Mathlib.LinearAlgebra.Dimension.Basic
+public import Mathlib.Geometry.Convex.Segment
 public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.AffineIndep
 
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.Dimension.FreeAndStrongRankCondition
-import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.Set.Order
+import Polyhedral.Mathlib.Geometry.Convex.Segment
 
 /-!
 # Simplices in convex spaces
@@ -26,8 +24,8 @@ This file defines simplices as convex hulls of finite affinely independent sets.
 
 * `Convexity.IsSimplex.isPolytope`: every simplex is a polytope.
 * `Convexity.IsSimplex.subsingleton`: a set with at most one point is a simplex.
-* `Convexity.IsSimplex.convexHull_pair`: in a cancellative convex space, the convex hull of two
-  points is a simplex.
+* `Convexity.IsSimplex.Icc`: in a cancellative convex space, the segment between two points is a
+  simplex.
 -/
 
 @[expose] public section
@@ -94,10 +92,9 @@ section Semiring
 variable [Semiring R] [LinearOrder R] [IsStrictOrderedRing R] [ExistsAddOfLE R]
 variable [ConvexSpace R X] [IsCancelConvexSpace R X]
 
-variable (R) in
-/-- In a cancellative convex space, the convex hull of two points is a simplex. -/
-lemma IsSimplex.convexHull_pair (x y : X) : IsSimplex R (convexHull R {x, y}) :=
-  IsAffineIndepOn.isSimplex_convexHull (Set.toFinite {x, y}) (IsAffineIndepOn.pair R x y)
+/-- In a cancellative convex space, the segment between two points is a simplex. -/
+lemma IsSimplex.Icc (x y : X) : IsSimplex R (Icc R x y) :=
+  convexHull_pair_eq_Icc R x y ▸ IsAffineIndepOn.isSimplex_convexHull (by simp) (.pair R x y)
 
 end Semiring
 

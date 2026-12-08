@@ -71,38 +71,4 @@ lemma convexHull_zero_one_eq_Icc [ExistsAddOfLE R] :
 
 end Semiring
 
-section DivisionRing
-
-variable {𝕜} [DivisionRing 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
-
-@[simp]
-lemma convexHull_pair_eq_uIcc (a b : 𝕜) : convexHull 𝕜 {a, b} = Set.uIcc a b := by
-  wlog h : a ≤ b
-  · rw [Set.pair_comm, Set.uIcc_comm]
-    exact this b a (not_le.1 h).le
-  rw [Set.uIcc_of_le h]
-  refine (convexHull_pair_subset_Icc_of_le 𝕜 a b h).antisymm ?_
-  rintro x ⟨hax, hxb⟩
-  have hba := sub_nonneg.2 (hax.trans hxb)
-  convert IsConvexSet.convexHull.convexCombPair_mem (subset_convexHull_self (Set.mem_insert a {b}))
-    (subset_convexHull_self (Set.mem_insert_of_mem a rfl))
-    (sub_nonneg.2 (div_le_one_of_le₀ (sub_le_sub_right hxb a) hba))
-    (div_nonneg (sub_nonneg.2 hax) hba) (sub_add_cancel _ _)
-  rw [convexCombPair_eq_sum, smul_eq_mul, smul_eq_mul, sub_mul, one_mul, sub_add_eq_add_sub,
-    add_sub_assoc, ← mul_sub, div_mul_cancel_of_imp, add_sub_cancel]
-  exact fun h ↦ sub_eq_zero.2 <| le_antisymm (sub_eq_zero.1 h ▸ hxb) hax
-
-/-- In a linearly ordered division ring, the convex hull of a nonempty finite set is the convex hull
-of its minimum and maximum. -/
-lemma _root_.Finset.convexHull_eq_convexHull_min'_max' (s : Finset 𝕜) (hs : s.Nonempty) :
-    convexHull 𝕜 (s : Set 𝕜) = .Icc (s.min' hs) (s.max' hs) := by
-  apply le_antisymm
-  · refine convexHull_min ?_ (.Icc 𝕜 (s.min' hs) (s.max' hs))
-    intro x hx
-    simp [s.min'_le x hx, s.le_max' x hx]
-  · rw [← Set.uIcc_of_le (s.min'_le_max' hs), ← convexHull_pair_eq_uIcc]
-    exact convexHull_mono (Set.pair_subset (s.min'_mem hs) (s.max'_mem hs))
-
-end DivisionRing
-
 end Convexity
