@@ -71,4 +71,40 @@ lemma convexHull_zero_one_eq_Icc [ExistsAddOfLE R] :
 
 end Semiring
 
+section Semifield
+
+variable [Semifield R] [LinearOrder R] [IsStrictOrderedRing R] [PosMulReflectLT R]
+
+variable (R)
+
+lemma Icc_subset_convexHull [ExistsAddOfLE R] (a b : R) :
+    Set.Icc a b ⊆ convexHull R ({a, b} : Set R) := by
+  rintro x ⟨hxa, hxb⟩
+  obtain ⟨c, hc, hxc⟩ := exists_nonneg_add_of_le hxa
+  obtain ⟨d, hd, hxd⟩ := exists_nonneg_add_of_le hxb
+  by_cases h : c + d = 0
+  · have hc0 : c = 0 := (add_eq_zero_iff_of_nonneg hc hd).mp h |>.1
+    have hx : x = a := by simpa [hc0] using hxc.symm
+    rw [hx]
+    exact subset_convexHull_self (by simp)
+  · let e := (c + d)⁻¹
+    have he : 0 ≤ e := inv_nonneg.mpr (add_nonneg hc hd)
+    have hunit : (c + d) * e = 1 := mul_inv_cancel₀ h
+    have hp : 0 ≤ d * e := mul_nonneg hd he
+    have hq : 0 ≤ c * e := mul_nonneg hc he
+    have hpq : d * e + c * e = 1 := by rw [← add_mul, add_comm d c, hunit]
+    refine mem_convexHull_pair_of_weights R hp hq hpq ?_
+    calc
+      d * e * a + c * e * b = (a + c) * ((c + d) * e) := by
+        rw [← hxd, ← hxc]
+        ring
+      _ = x := by rw [hunit, mul_one, ← hxc]
+
+@[simp]
+lemma convexHull_pair_eq_SetIcc [ExistsAddOfLE R]
+    (a b : R) (hab : a ≤ b) : convexHull R ({a, b} : Set R) = Set.Icc a b :=
+  Set.Subset.antisymm (convexHull_pair_subset_Icc_of_le R a b hab)
+    (Icc_subset_convexHull R a b)
+
+end Semifield
 end Convexity
