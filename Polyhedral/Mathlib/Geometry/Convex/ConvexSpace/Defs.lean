@@ -48,7 +48,7 @@ The outer weights on the right are `a * a₁ + b * a₂` and `a * b₁ + b * b�
 `a * b₁ = (a * b₁ + b * b₂) * c'`, i.e. `(a * a₁, b * a₂)` and `(a * b₁, b * b₂)` normalized.
 Over a field, `c = a * a₁ / (a * a₁ + b * a₂)` works.
 
-See `exists_convexCombPair_convexCombPair_eq` for a version that chooses `c, d, c', d'`. -/
+See `exists_convexCombPair_convexCombPair_eq` for a version that chooses `c = c'` and `d = d'`. -/
 theorem convexCombPair_convexCombPair_convexCombPair_comm {R M : Type*} [Semiring R]
     [PartialOrder R] [IsStrictOrderedRing R] [ConvexSpace R M] {a b a₁ b₁ a₂ b₂ c d c' d' : R}
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1)
