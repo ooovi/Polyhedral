@@ -5,8 +5,9 @@ Authors: Valentina Taylor Cerra, Mara Gruß, Olivia Röhrig, Martin Winter
 -/
 module
 
+public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.Set.Hull
 public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.Set.Lattice
-public import Mathlib.Geometry.Convex.Segment
+public import Polyhedral.Mathlib.Geometry.Convex.Segment
 
 /-!
 # Faces of sets
@@ -227,5 +228,32 @@ end Prod
 end IsFaceOf
 
 end Semiring
+
+section IsCancelConvexSpace
+
+variable [DivisionSemiring R] [LinearOrder R] [IsStrictOrderedRing R]
+
+variable {P : Set X}
+
+variable [ConvexSpace R X] [IsCancelConvexSpace R X]
+
+/-- If a point `x` does not lie in the convex hull of a set `s`, then `{x}` is a face of the convex
+hull of `s` and `{x}`. -/
+lemma IsFaceOf.singleton_convexHull_insert {s : Set X} {x : X} (hx : x ∉ convexHull R s) :
+    IsFaceOf R {x} (convexHull R (insert x s)) := by
+  obtain rfl | h := s.eq_empty_or_nonempty
+  · simp
+  refine ⟨.singleton, by simpa using subset_convexHull_self (s := insert x s) (.inl rfl), ?_⟩
+  simp only [convexHull_insert h, Set.mem_iUnion, Set.mem_singleton_iff, exists_prop]
+  rintro p q z ⟨i, hi, hp⟩ ⟨j, hj, hq⟩ rfl hz
+  by_contra hpz
+  rw [Icc_symm, ← Ico_insert, Set.mem_insert_iff, or_iff_right hpz] at hp
+  obtain ⟨u, hu, v, hv, _, _, ha, hb, hab, huv⟩ :=
+    exists_mem_Ico_of_mem_Ico_Icc hp (Icc_symm R z j ▸ hq) (Ioo_subset_Ico R p q hz)
+  obtain rfl : v = z := by simpa using hv
+  exact hx <| (convexCombPair_eq_right ha hb hab).1 huv ▸
+    (Icc_subset_iff_mem_of_isConvexSet .convexHull ..).2 ⟨hi, hj⟩ hu
+
+end IsCancelConvexSpace
 
 end Convexity
