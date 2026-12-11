@@ -55,7 +55,7 @@ theorem FG.exists_finset_hull_isFaceOf_hull_singleton (hfg : C.FG) (hsal : C.Sal
   obtain rfl | hC0 := eq_or_ne C ⊥
   · exact ⟨∅, by simp⟩
   -- a linear functional that is positive on all nonzero elements of `C`
-  obtain ⟨g, hgC⟩ := hfg.exists_le_positive hsal
+  obtain ⟨g, hgC⟩ := hfg.salient_iff_exists_le_positive.mp hsal
   -- the weight-one slice of `C` is nonempty
   obtain ⟨x, hx, hx0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hC0
   have hgx : 0 < g x := hgC hx hx0
