@@ -71,6 +71,38 @@ lemma iConvexComb_duple (i j : I) (a b : R) (ha hb hab) (x : I → M) :
 
 end iConvexComb
 
+/-- Medial law for binary convex combinations: `(x₁ ∘ y₁) ∘ (x₂ ∘ y₂) = (x₁ ∘ x₂) ∘ (y₁ ∘ y₂)`.
+The outer weights on the right are `a * a₁ + b * a₂` and `a * b₁ + b * b₂`; the inner weights
+`(c, d)` and `(c', d')` are any convex weights with `a * a₁ = (a * a₁ + b * a₂) * c` and
+`a * b₁ = (a * b₁ + b * b₂) * c'`, i.e. `(a * a₁, b * a₂)` and `(a * b₁, b * b₂)` normalized.
+Over a field, `c = a * a₁ / (a * a₁ + b * a₂)` works.
+
+See `exists_convexCombPair_convexCombPair_eq` for a version that chooses `c = c'` and `d = d'`. -/
+theorem convexCombPair_convexCombPair_convexCombPair_comm {R M : Type*} [Semiring R]
+    [PartialOrder R] [IsStrictOrderedRing R] [ConvexSpace R M] {a b a₁ b₁ a₂ b₂ c d c' d' : R}
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1)
+    (ha₁ : 0 ≤ a₁) (hb₁ : 0 ≤ b₁) (hab₁ : a₁ + b₁ = 1)
+    (ha₂ : 0 ≤ a₂) (hb₂ : 0 ≤ b₂) (hab₂ : a₂ + b₂ = 1)
+    (hc : 0 ≤ c) (hd : 0 ≤ d) (hcd : c + d = 1) (hc' : 0 ≤ c') (hd' : 0 ≤ d') (hcd' : c' + d' = 1)
+    (H : a * a₁ = (a * a₁ + b * a₂) * c) (H' : a * b₁ = (a * b₁ + b * b₂) * c')
+    (x₁ y₁ x₂ y₂ : M) :
+    convexCombPair a b ha hb hab (convexCombPair a₁ b₁ ha₁ hb₁ hab₁ x₁ y₁)
+        (convexCombPair a₂ b₂ ha₂ hb₂ hab₂ x₂ y₂) =
+      convexCombPair (a * a₁ + b * a₂) (a * b₁ + b * b₂)
+        (add_nonneg (mul_nonneg ha ha₁) (mul_nonneg hb ha₂))
+        (add_nonneg (mul_nonneg ha hb₁) (mul_nonneg hb hb₂))
+        (by rw [add_add_add_comm, ← mul_add, ← mul_add, hab₁, hab₂, mul_one, mul_one, hab])
+        (convexCombPair c d hc hd hcd x₁ x₂) (convexCombPair c' d' hc' hd' hcd' y₁ y₂) := by
+  have hd₁ : (a * a₁ + b * a₂) * d = b * a₂ :=
+    add_left_cancel (a := (a * a₁ + b * a₂) * c) <| by rw [← mul_add, hcd, mul_one, ← H]
+  have hd₂ : (a * b₁ + b * b₂) * d' = b * b₂ :=
+    add_left_cancel (a := (a * b₁ + b * b₂) * c') <| by rw [← mul_add, hcd', mul_one, ← H']
+  simp only [convexCombPair_def _ _ _ x₁, convexCombPair_def _ _ _ x₂,
+    convexCombPair_def _ _ _ y₁, convexCombPair_iConvexComb_iConvexComb]
+  congr 1
+  ext
+  simp [← H, hd₁, ← H', hd₂, add_add_add_comm]
+
 -- PR #43261
 
 section IsCancelConvexSpace
