@@ -47,7 +47,7 @@ def IsSimplex (P : Set X) : Prop :=
 variable {R}
 
 /-- The convex hull of an affinely independent finite set is a simplex. -/
-lemma IsAffineIndepOn.isSimplex_convexHull {t : Set X} (ht : t.Finite)
+lemma IsAffineIndepOn.isSimplex_convexHull_of_finite {t : Set X} (ht : t.Finite)
     (h : IsAffineIndepOn R id t) : IsSimplex R (convexHull R t) :=
   ⟨ht.toFinset, by simpa using h, by simp⟩
 
@@ -94,7 +94,8 @@ variable [ConvexSpace R X] [IsCancelConvexSpace R X]
 
 /-- In a cancellative convex space, the segment between two points is a simplex. -/
 protected lemma IsSimplex.Icc (x y : X) : IsSimplex R (Icc R x y) :=
-  convexHull_pair_eq_Icc R x y ▸ IsAffineIndepOn.isSimplex_convexHull (by simp) (.pair R x y)
+  convexHull_pair_eq_Icc R x y ▸
+    IsAffineIndepOn.isSimplex_convexHull_of_finite (by simp) (.pair R x y)
 
 end Semiring
 
