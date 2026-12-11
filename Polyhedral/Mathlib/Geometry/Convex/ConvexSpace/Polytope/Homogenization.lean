@@ -83,9 +83,12 @@ variable {ℋ : IsHomogenization R A W}
 
 open Pointwise Submodule in
 /-- Dehomogenizing a finitely generated positive cone yields a polytope. -/
-theorem FG.dehomogenize_isPolytope {C : PointedCone R W} (h : C.FG)
-    (hc : C ≤ ℋ.weight.positive) : IsPolytope R (dehomogenize ℋ C : Set A) := by
+theorem PointedCone.FG.dehomogenize_isPolytope {C : PointedCone R W} (h : C.FG)
+    (hc : C ≤ ℋ.weight.positive) : IsPolytope R (Convexity.dehomogenize ℋ C : Set A) := by
   rw [IsPolytope.iff_homogenize_fg ℋ (dehomogenize_isConvexSet ℋ C)]
   simpa [homogenize_dehomogenize_of_le_positive hc]
+
+@[deprecated (since := "2026-12-11")]
+alias FG.dehomogenize_isPolytope := PointedCone.FG.dehomogenize_isPolytope
 
 end Field

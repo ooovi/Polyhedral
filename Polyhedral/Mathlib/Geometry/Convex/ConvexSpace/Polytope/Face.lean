@@ -77,7 +77,7 @@ theorem IsPolytope.face_isPolytope (hC : IsPolytope R C) (hF : IsFaceOf R F C) :
   let : ConvexSpace R (Homogenization R A) := ConvexSpace.ofModule
   have homF := (IsHomogenization.canonical R A).homogenize_isFaceOf hC.isConvexSet hF
   have := PointedCone.IsFaceOf.fg (IsPolytope.homogenize_fg _ hC) homF
-  convert FG.dehomogenize_isPolytope this (fun _ a b ↦ weight_pos_of_mem_homogenize a b)
+  convert this.dehomogenize_isPolytope (fun _ a b ↦ weight_pos_of_mem_homogenize a b)
   rw [dehomogenize_homogenize _  hF.isConvexSet]
 
 open ConvexSet
