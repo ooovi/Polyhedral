@@ -36,7 +36,7 @@ variable {R : Type*} [Ring R] [PartialOrder R] [IsOrderedRing R] [IsDomain R]
 variable {M : Type*} [AddCommGroup M] [Module R M] [Module.IsTorsionFree R M]
 variable {C : PointedCone R M}
 
-lemma bot_iff_rank_zero {F : Face C} (hC : C.Salient) : F.rank = 0 ↔ F = ⊥ :=
+lemma rank_eq_zero_iff {F : Face C} (hC : C.Salient) : F.rank = 0 ↔ F = ⊥ :=
   PointedCone.bot_iff_rank_zero.trans (bot_face_of_salient hC)
 
 end RankZero
