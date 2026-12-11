@@ -42,7 +42,7 @@ namespace Face
 section Semiring
 
 variable [Semiring R] [PartialOrder R] [IsOrderedRing R]
-variable [AddCommGroup M] [Module R M]
+variable [AddCommMonoid M] [Module R M]
 
 variable {C : PointedCone R M} {F F₁ F₂ : Face C}
 
@@ -62,6 +62,14 @@ abbrev span (F : Face C) : Submodule R M := .span R F.toPointedCone
 noncomputable abbrev rank (F : Face C) : Cardinal := F.toPointedCone.rank
 
 noncomputable abbrev finrank (F : Face C) : ℕ := F.toPointedCone.finrank
+
+variable [IsCancelMulZero R] [Module.IsTorsionFree R M]
+
+lemma toPointedCone_bot_eq_bot_of_salient (hC : C.Salient) : (⊥ : Face C).toPointedCone = ⊥ :=
+  bot_unique (show (⊥ : Face C) ≤ ⟨⊥, .bot_of_salient hC⟩ from bot_le)
+
+lemma bot_face_of_salient (hC : C.Salient) : F.toPointedCone = ⊥ ↔ F = ⊥ := by
+  rw [← toPointedCone_bot_eq_bot_of_salient hC, toPointedCone_eq_iff]
 
 end Semiring
 
@@ -244,15 +252,6 @@ variable [AddCommGroup M] [Module R M]
 variable [AddCommGroup N] [Module R N]
 
 variable {C : PointedCone R M} {F : Face C}
-
-lemma toPointedCone_bot_eq_bot_of_salient (hC : Salient C) : (⊥ : Face C).toPointedCone = ⊥ := by
-  simp [Face.lineal_eq_bot, Face.toPointedCone, salient_iff_lineal_bot.mp hC]
-
-lemma bot_face_of_salient (hC : C.Salient) : F.toPointedCone = ⊥ ↔ F = ⊥ := by
-  refine ⟨fun h => Face.ext (fun x => ?_),
-    fun h => by simp [h, toPointedCone_bot_eq_bot_of_salient hC]⟩
-  change x ∈ F.toPointedCone ↔ x ∈ (⊥ : Face C).toPointedCone
-  simp [h, toPointedCone_bot_eq_bot_of_salient hC]
 
 /-!
 ### Embed and restrict

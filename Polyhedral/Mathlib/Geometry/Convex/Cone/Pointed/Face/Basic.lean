@@ -27,6 +27,45 @@ variable {R M N : Type*}
 
 namespace PointedCone
 
+section Semiring
+
+variable [Semiring R] [PartialOrder R] [IsOrderedRing R]
+variable [AddCommMonoid M] [Module R M]
+variable {C F : PointedCone R M}
+
+namespace IsFaceOf
+
+/-- A face of a salient cone is salient. -/
+theorem salient (hC : C.Salient) (hF : F.IsFaceOf C) : F.Salient :=
+  hC.of_le_salient hF.le
+
+/-- A cone is salient if it has a salient face. -/
+lemma salient_of_salient (hF : F.IsFaceOf C) (hF' : F.Salient) : C.Salient := by
+  intro x hx y hy hxy
+  have hsum : x + y ∈ F := hxy ▸ F.zero_mem
+  obtain ⟨hxF, hyF⟩ := (hF.add_mem_iff_mem hx hy).mp hsum
+  exact hF' x hxF y hyF hxy
+
+/-- A face of a cone is salient if and only if the cone is salient. -/
+lemma salient_iff (hF : F.IsFaceOf C) : F.Salient ↔ C.Salient :=
+  ⟨hF.salient_of_salient, hF.salient⟩
+
+end IsFaceOf
+
+variable [IsCancelMulZero R] [Module.IsTorsionFree R M]
+
+/-- The zero cone is a face of every salient cone. -/
+lemma IsFaceOf.bot_of_salient (hC : C.Salient) : (⊥ : PointedCone R M).IsFaceOf C where
+  le := bot_le
+  mem_of_smul_add_mem hx hy ha hxy :=
+    (smul_eq_zero_iff_right ha.ne').mp (hC _ (C.smul_mem ha.le hx) _ hy hxy)
+
+/-- The zero cone is a face of a cone if and only if the cone is salient. -/
+lemma bot_isFaceOf_iff : (⊥ : PointedCone R M).IsFaceOf C ↔ C.Salient :=
+  ⟨fun h ↦ h.salient_of_salient .bot, IsFaceOf.bot_of_salient⟩
+
+end Semiring
+
 namespace IsFaceOf
 
 section Ring
@@ -35,9 +74,6 @@ variable [Ring R] [PartialOrder R] [IsOrderedRing R]
 variable [AddCommGroup M] [Module R M]
 
 variable {C C₁ C₂ F F₁ F₂ G : PointedCone R M}
-
-theorem salient {C F : PointedCone R M} (hC : C.Salient) (hF : F.IsFaceOf C) : F.Salient :=
-  hC.of_le_salient hF.le
 
 lemma inf_isFaceOf_inf (h : F₁.IsFaceOf C₁) (C₂ : PointedCone R M) : (F₁ ⊓ C₂).IsFaceOf (C₁ ⊓ C₂) :=
   IsFaceOf.inf h (IsFaceOf.refl C₂)

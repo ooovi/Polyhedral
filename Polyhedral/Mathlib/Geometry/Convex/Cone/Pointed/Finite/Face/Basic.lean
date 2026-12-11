@@ -243,7 +243,7 @@ variable {C : PointedCone R M}
 lemma Face.rank_one_of_atom (hfg : C.FG) (hsal : C.Salient)
     (F : Face C) (hF : IsAtom F) : F.rank = 1 := by
   by_cases! h : F.rank < 1
-  · absurd (Face.bot_iff_rank_zero hsal).mp <| Cardinal.lt_one_iff.mp h
+  · absurd (Face.rank_eq_zero_iff hsal).mp <| Cardinal.lt_one_iff.mp h
     exact hF.ne_bot
   have h1 : (F : PointedCone R M).FG := IsFaceOf.fg hfg F.isFaceOf
   have h2 : (F : PointedCone R M).Salient := IsFaceOf.salient hsal F.isFaceOf
@@ -255,7 +255,7 @@ lemma Face.rank_one_of_atom (hfg : C.FG) (hsal : C.Salient)
   have t_rank : test.rank = 1 := rank_one_of_ray hx0
   have : test ≤ F := hxF.le
   rcases (IsAtom.le_iff hF).1 this with h | h
-  · rw [(bot_iff_rank_zero hsal).2 h] at t_rank
+  · rw [(Face.rank_eq_zero_iff hsal).2 h] at t_rank
     simp at t_rank
   rw [← h, t_rank]
 
