@@ -60,6 +60,8 @@ theorem exists_finset_convexHull_isFaceOf_singleton (hP : IsPolytope R P) :
       have h := IsFaceOf.singleton_convexHull_insert (hex x hxt)
       rwa [← coe_insert, insert_erase hxt, hP] at h
 
+alias krein_milman := exists_finset_convexHull_isFaceOf_singleton
+
 end DivisionSemiring
 
 section Field

@@ -59,13 +59,13 @@ theorem FG.exists_finset_hull_isFaceOf_hull_singleton (hfg : C.FG) (hsal : C.Sal
   -- the weight-one slice of `C` is nonempty
   obtain ⟨x, hx, hx0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hC0
   have hgx : 0 < g x := hgC hx hx0
-  have : Nonempty (AffineSubspace.comap g.toAffineMap {1}) := ⟨⟨(g x)⁻¹ • x, by simp [hgx.ne']⟩⟩
+  let slice := AffineSubspace.comap g.toAffineMap {1}
+  have : Nonempty slice := ⟨⟨(g x)⁻¹ • x, by simp [slice, hgx.ne']⟩⟩
   -- view `C` as the homogenization of its weight-one slice
-  let ℋ : IsHomogenization R (AffineSubspace.comap g.toAffineMap {1}) M :=
-    .ofWeightNeZero fun h ↦ by simp [h] at hgx
+  let ℋ : IsHomogenization R slice M := .ofWeightNeZero fun h ↦ by simp [h] at hgx
   let : ConvexSpace R M := .ofModule
-  let : ConvexSpace R (AffineSubspace.comap g.toAffineMap {1}) := .ofAddTorsor
-  have hgℋ : C ≤ ℋ.weight.positive := by simpa [ℋ] using hgC
+  let : ConvexSpace R slice := .ofAddTorsor
+  have hgℋ : C ≤ ℋ.weight.positive := by simpa [slice, ℋ] using hgC
   have hhom : homogenize ℋ (Convexity.dehomogenize ℋ C) = C :=
     homogenize_dehomogenize_of_le_positive hgℋ
   -- the slice is a polytope; apply the Krein-Milman theorem for polytopes
@@ -77,7 +77,6 @@ theorem FG.exists_finset_hull_isFaceOf_hull_singleton (hfg : C.FG) (hsal : C.Sal
   · simpa [← homogenize_singleton, hhom] using
       ℋ.homogenize_isFaceOf (dehomogenize_isConvexSet ℋ C) (hsf p hp)
 
-@[deprecated (since := "2026-12-11")]
 alias FG.krein_milman := FG.exists_finset_hull_isFaceOf_hull_singleton
 
 end Field
