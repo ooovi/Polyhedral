@@ -47,7 +47,7 @@ variable [AddCommGroup M] [Module R M]
 variable {C : PointedCone R M}
 
 open Affine Convexity in
-/-- Krein-Milman theorem: every finitely generated cone is spanned by its rays, that is,
+/-- The Krein-Milman theorem: every finitely generated salient cone is spanned by its rays, that is,
 by the finite set of its 1-dimensional faces. -/
 theorem FG.exists_finset_hull_isFaceOf_hull_singleton (hfg : C.FG) (hsal : C.Salient) :
     ∃ s : Finset M, hull R s = C ∧ ∀ x ∈ s, (R ∙₊ x).IsFaceOf C := by
