@@ -142,6 +142,15 @@ lemma IsFaceOf.FG.isExposedFaceOf (hC : C.FG) (hF : F.IsFaceOf C) :
 lemma IsExposedFaceOf.lineal (hC : C.FG) : IsExposedFaceOf C.lineal C := by
   apply IsFaceOf.FG.isExposedFaceOf hC (IsFaceOf.lineal C)
 
+/-- A finitely generated cone admits a linear functional that is positive on its nonzero elements
+iff it is salient. -/
+lemma FG.salient_iff_exists_le_positive (hC : C.FG) :
+    C.Salient ↔ ∃ g : Module.Dual R M, C ≤ g.positive := by
+  refine ⟨fun hsal ↦ ?_, fun ⟨_, hg⟩ ↦ .of_le_positive hg⟩
+  obtain ⟨g, hg, hgker⟩ := IsExposedFaceOf.lineal hC
+  exact ⟨g, fun y hy ↦ LinearMap.mem_positive'.mpr ⟨hg hy, fun hgy ↦ by
+    simpa [salient_iff_lineal_bot.mp hsal] using hgker.ge ⟨hy, hgy⟩⟩⟩
+
 end Field
 
 section DivisionRing

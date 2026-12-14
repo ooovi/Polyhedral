@@ -60,6 +60,8 @@ theorem exists_finset_convexHull_isFaceOf_singleton (hP : IsPolytope R P) :
       have h := IsFaceOf.singleton_convexHull_insert (hex x hxt)
       rwa [← coe_insert, insert_erase hxt, hP] at h
 
+alias krein_milman := exists_finset_convexHull_isFaceOf_singleton
+
 end DivisionSemiring
 
 section Field
@@ -77,7 +79,7 @@ theorem IsPolytope.face_isPolytope (hC : IsPolytope R C) (hF : IsFaceOf R F C) :
   let : ConvexSpace R (Homogenization R A) := ConvexSpace.ofModule
   have homF := (IsHomogenization.canonical R A).homogenize_isFaceOf hC.isConvexSet hF
   have := PointedCone.IsFaceOf.fg (IsPolytope.homogenize_fg _ hC) homF
-  convert FG.dehomogenize_isPolytope this (fun _ a b ↦ weight_pos_of_mem_homogenize a b)
+  convert this.dehomogenize_isPolytope (fun _ a b ↦ weight_pos_of_mem_homogenize a b)
   rw [dehomogenize_homogenize _  hF.isConvexSet]
 
 open ConvexSet
