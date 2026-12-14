@@ -35,9 +35,7 @@ open PointedCone
 /-- The homogenization of a polytope is a finitely generated cone. -/
 theorem IsPolytope.homogenize_fg {C : Set A} (hCfg : IsPolytope R C) :
     (homogenize ℋ C).FG := by
-  obtain ⟨t, ht⟩ := hCfg
-  have := congrArg (homogenize ℋ) ht
-  rw [this]
+  obtain ⟨t, rfl⟩ := hCfg.exists_finset_convexHull
   use t.map ⟨_, ℋ.ofPoint_injective⟩
   simp only [Finset.coe_map, Function.Embedding.coeFn_mk, homogenize,
     PointedCone.hull]
@@ -51,14 +49,10 @@ theorem IsPolytope.iff_homogenize_fg {C : Set A} (hC : IsConvexSet R C) :
   -- get cone generators that lie in the embedding of A
   obtain ⟨g, hg, hs⟩ := homogenize_fg_ofPoint_range hfg
   -- un-embed them
-  use g.preimage ℋ.ofPoint ℋ.ofPoint_injective.injOn
+  apply IsPolytope.of_finset (g.preimage ℋ.ofPoint ℋ.ofPoint_injective.injOn)
   -- show they generate C
   simp only [Finset.coe_preimage]
   apply le_antisymm
-  · intro x hx
-    rw [← preimage_hull_eq_convexHull_preimage hs]
-    simp only [hg, homogenize]
-    exact Submodule.mem_span_of_mem <| Set.mem_image_of_mem ℋ.ofPoint hx
   · apply hC.convexHull_subset_iff.mpr
     intro x hx
     simp only [Set.mem_preimage, SetLike.mem_coe] at hx
@@ -67,6 +61,10 @@ theorem IsPolytope.iff_homogenize_fg {C : Set A} (hC : IsConvexSet R C) :
     rw [preimage_hull_eq_convexHull_preimage (Set.image_subset_range ℋ.ofPoint C)] at this
     rw [← hC.convexHull_eq_self]
     simpa [hC.convexHull_eq_self, Set.preimage_image_eq _ ℋ.ofPoint_injective]
+  · intro x hx
+    rw [← preimage_hull_eq_convexHull_preimage hs]
+    simp only [hg, homogenize]
+    exact Submodule.mem_span_of_mem <| Set.mem_image_of_mem ℋ.ofPoint hx
 
 end Ring
 

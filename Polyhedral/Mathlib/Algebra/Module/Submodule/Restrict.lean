@@ -207,8 +207,7 @@ lemma embed_inf {U : Submodule R M} (S T : Submodule R U) :
 lemma embed_sInf {U : Submodule R M} (s : Set (Submodule R U)) :
     embed (sInf s) = U ⊓ sInf (embed '' s) := by
   rw [← embed_restrict U]
-  congr; ext
-  simp [mem_restrict_iff]
+  congr; ext; simp
 
 lemma embed_disjoint {U : Submodule R M} {S T : Submodule R U} (hST : Disjoint S T) :
     Disjoint (embed S) (embed T) := by
@@ -261,7 +260,7 @@ def embed_restrict_orderIso (S : Submodule R M) :
 
 def embed_latticeHom (S : Submodule R M) :
     CompleteLatticeHom (Submodule R S) (Set.Iic S) :=
-  CompleteLatticeHom.OrderIso.toCompleteLatticeHom (embed_restrict_orderIso S)
+  OrderIso.toCompleteLatticeHom (embed_restrict_orderIso S)
 
 def embed_gi (S : Submodule R M) : GaloisCoinsertion (embed) (restrict S) where
   choice := fun T _ => restrict S T

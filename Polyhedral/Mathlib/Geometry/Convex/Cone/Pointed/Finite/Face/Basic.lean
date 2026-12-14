@@ -174,7 +174,7 @@ lemma span_singleton_isFaceOf_sup_singleton_of_not_mem {C : PointedCone R M} {x 
   apply IsFaceOf.of_mem_of_add_mem_left
   · exact le_sup_right
   intro y z hy hz hyz
-  simp only [mem_sup, mem_span_singleton, Subtype.exists, Nonneg.mk_smul, exists_prop,
+  simp only [mem_sup, mem_span_singleton, Nonneg.exists, Nonneg.mk_smul, exists_prop,
     exists_exists_and_eq_and] at *
   obtain ⟨y', hy', a, _, hy⟩ := hy
   obtain ⟨z', hz', b, _, hz⟩ := hz

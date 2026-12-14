@@ -65,7 +65,7 @@ instance : PartialOrder (Polytope R X) := .ofSetLike ..
 /- # Bot -/
 
 instance : Bot (Polytope R X) where
-  bot := ⟨∅, IsPolytope.empty R X⟩
+  bot := ⟨∅, IsPolytope.empty⟩
 
 instance : Inhabited (Polytope R X) := ⟨⊥⟩
 
@@ -76,7 +76,7 @@ instance : OrderBot (Polytope R X) := .ofSetLike ..
 /- # Singleton -/
 
 instance : Singleton X (Polytope R X) where
-  singleton x := ⟨{x}, .singleton R x⟩
+  singleton x := ⟨{x}, .singleton x⟩
 
 instance : IsConcreteSingleton (Polytope R X) X := ⟨fun _ => rfl⟩
 
@@ -85,7 +85,7 @@ instance : IsConcreteSingleton (Polytope R X) X := ⟨fun _ => rfl⟩
 variable (R) in
 /-- The convex hull of a `Finset s` as a `Polytope`. -/
 def convexHull (s : Finset X) : Polytope R X :=
-  ⟨_, IsPolytope.convexHull_finite R s.finite_toSet⟩
+  ⟨_, IsPolytope.convexHull_of_finite s.finite_toSet⟩
 
 instance : Max (Polytope R X) where
   max P₁ P₂ := ⟨_, P₁.isPolytope.convexHull_union P₂.isPolytope⟩

@@ -37,8 +37,8 @@ theorem exists_finset_convexHull_isFaceOf_singleton (hP : IsPolytope R P) :
   classical
   suffices h : ∀ t : Finset X, ∀ P : Set X, convexHull R t = P →
       ∃ s : Finset X, convexHull R s = P ∧ ∀ x ∈ s, IsFaceOf R {x} P by
-    obtain ⟨t, ht⟩ := hP
-    exact h t P ht.symm
+    obtain ⟨t, ht⟩ := hP.exists_finset_convexHull
+    exact h t P ht
   intro t
   induction t using Finset.strongInduction with
   | _ t ih =>

@@ -24,7 +24,7 @@ variable [AddCommMonoid M]
 /-- Upstream, this generalises `Finsupp.mapDomain_apply_eq_sum` from `b = f a` to any `b`. -/
 lemma mapDomain_apply_eq_sum' [DecidableEq β] (f : α → β) (x : α →₀ M) (b : β) :
     x.mapDomain f b = ∑ i ∈ x.support with f i = b, x i := by
-  simp [mapDomain, sum, single_apply, Finset.sum_ite]
+  simp [mapDomain, sum, single_apply, Finset.sum_ite, eq_comm]
 
 @[simp]
 lemma filter_mapDomain (v : α →₀ M) (f : α → β) (p : β → Prop) [DecidablePred p] :

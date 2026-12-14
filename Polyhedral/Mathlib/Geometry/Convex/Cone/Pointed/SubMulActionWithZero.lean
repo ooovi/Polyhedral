@@ -34,7 +34,7 @@ character `•` U+2022. -/
 short for `SubMulAction₀.closure R≥0 s`. -/
 scoped notation:70 (priority := high) R:70 " ∙₊ " s:70 => (Nonneg R) ∙ s
 
-local notation "R≥0" => {c : R // 0 ≤ c}
+local notation "R≥0" => Nonneg R
 
 section SubMulAction₀
 

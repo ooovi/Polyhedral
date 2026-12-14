@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Geometry.Convex.Cone.Pointed
 public import Polyhedral.Mathlib.Algebra.Module.Submodule.Basic
-public import Polyhedral.Mathlib.Algebra.Order.Nonneg.Basic
+public import Mathlib.Algebra.Order.Nonneg.Basic
 
 import Mathlib.RingTheory.LocalRing.Basic
 import Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Defs
@@ -161,7 +161,7 @@ def linealCone (C : PointedCone R M) : PointedCone R M where
   smul_mem' r _ hx := by
     by_cases hr : 0 ≤ r
     · simpa using And.intro (C.smul_mem hr hx.1) (C.smul_mem hr hx.right)
-    · by_contra; exact hr r.nonneg
+    · by_contra; exact hr r.val_nonneg
 
 end AddCommGroup
 
@@ -343,16 +343,11 @@ variable {M : Type*} [AddCommMonoid M] [Module R M]
 -- analogue of `Submodule.span_singleton_smul_eq`
 theorem hull_singleton_smul_eq {r : R} (hr : r > 0) (x : M) : R ∙₊ (r • x) = R ∙₊ x := by
   ext y
-  simp only [Submodule.mem_span_singleton, Subtype.exists, Nonneg.mk_smul, exists_prop]
-  constructor <;> intro h <;> obtain ⟨a, ha, h⟩ := h
-  · use a * r
-    constructor
-    · exact mul_nonneg ha (le_of_lt hr)
-    · simpa [smul_smul] using h
-  · use a * r⁻¹
-    constructor
-    · exact mul_nonneg ha (le_of_lt (inv_pos.mpr hr))
-    · simpa [smul_smul, inv_mul_cancel_right₀ (ne_of_lt hr).symm] using h
+  simp only [Submodule.mem_span_singleton, Nonneg.exists, Nonneg.mk_smul]
+  constructor <;> rintro h <;> obtain ⟨a, ha, h⟩ := h
+  · exact ⟨a * r, mul_nonneg ha hr.le, by simpa [smul_smul] using h⟩
+  · refine ⟨a * r⁻¹, by positivity, ?_⟩
+    simpa [smul_smul, inv_mul_cancel_right₀ hr.ne'] using h
 
 end DivisionRing
 
@@ -397,7 +392,7 @@ lemma eq_Ici_zero_smul_inter_preimage_of_pos_of_ne_bot {C : PointedCone R M} {f 
     use r • (f x)⁻¹ • x
     have fxpos : 0 < f x := hf x hx.1 hx.2
     simp only [← smul_assoc, smul_eq_mul, map_smul]
-    refine ⟨C.smul_mem (mul_pos hr (inv_pos.mpr fxpos)).le hx.1, ?_⟩
+    refine ⟨C.smul_mem (by positivity) hx.1, ?_⟩
     simp [mul_assoc, inv_mul_cancel₀ fxpos.ne.symm]
   · constructor <;> intro h
     · apply Set.smul_subset_smul_right Ioi_subset_Ici_self

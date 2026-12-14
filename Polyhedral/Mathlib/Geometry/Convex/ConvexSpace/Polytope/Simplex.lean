@@ -54,8 +54,9 @@ lemma IsAffineIndepOn.isSimplex_convexHull_of_finite {t : Set X} (ht : t.Finite)
 namespace IsSimplex
 
 /-- Every simplex is a polytope. -/
-lemma isPolytope {P : Set X} (hP : IsSimplex R P) : IsPolytope R P :=
-  hP.imp fun _ ht ↦ ht.2
+lemma isPolytope {P : Set X} (hP : IsSimplex R P) : IsPolytope R P := by
+  obtain ⟨t, -, rfl⟩ := hP
+  exact .convexHull_of_finite t.finite_toSet
 
 /-- Every simplex is a convex set. -/
 lemma isConvexSet {P : Set X} (hP : IsSimplex R P) : IsConvexSet R P :=

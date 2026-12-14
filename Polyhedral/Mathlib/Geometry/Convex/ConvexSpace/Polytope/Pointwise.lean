@@ -56,10 +56,11 @@ section AddCommGroup
 variable [Semiring R] [PartialOrder R] [IsStrictOrderedRing R]
 variable [AddCommGroup V] [Module R V] [ConvexSpace R V] [IsModuleConvexSpace R V]
 
+/-- The pointwise negation of a polytope is a polytope. -/
 protected lemma neg {P : Set V} (hP : IsPolytope R P) : IsPolytope R (-P) := by classical
-  obtain ⟨s, rfl⟩ := hP
-  use -s
-  simp only [convexHull_neg, Finset.coe_neg]
+  obtain ⟨s, rfl⟩ := hP.exists_finset_convexHull
+  apply IsPolytope.of_finset (-s)
+  rw [convexHull_neg, ← Finset.coe_neg]
 
 /-- The Minkowski difference of two polytopes is a polytope. -/
 protected lemma sub {P₁ : Set V} {P₂ : Set V}
