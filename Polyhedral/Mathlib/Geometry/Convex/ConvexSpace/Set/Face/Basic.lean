@@ -229,6 +229,56 @@ end IsFaceOf
 
 end Semiring
 
+-- end of PR #45046
+
+
+section DivisionSemiring
+
+variable {𝕜 ι} [DivisionSemiring 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] [ConvexSpace 𝕜 X]
+
+/-- If a convex combination of points of a convex set `C` lies in a face `F` of `C`, then so does
+every point with nonzero weight. -/
+theorem IsFaceOf.mem_of_mem_iConvexComb {F C : Set X} {w : StdSimplex 𝕜 ι} {f : ι → X} {i : ι}
+    (hF : IsFaceOf 𝕜 F C) (hC : IsConvexSet 𝕜 C) (hf : ∀ j, w.weights j ≠ 0 → f j ∈ C)
+    (hw : w.iConvexComb f ∈ F) (hi : i ∈ w.weights.support) : f i ∈ F := by
+  classical
+  rw [Finsupp.mem_support_iff] at hi
+  by_cases hs : ∃ j ∈ ({i} : Set ι)ᶜ, w.weights j ≠ 0
+  · -- split `w` into the weight on `i` and the renormalized remaining weights
+    have hpos (p : ι → Prop) [DecidablePred p] (hp : ∃ j, p j ∧ w.weights j ≠ 0) :
+        0 < (w.weights.filter p).sum fun _ k ↦ k :=
+      Finset.sum_pos' (by simp [Finsupp.filter_apply, apply_ite]) <|
+        hp.imp fun j ⟨hj, hpj⟩ ↦ by simp [eq_comm, hpj.symm, hj, lt_iff_le_and_ne]
+    rw [← w.convexCombPair_restrict_restrict_compl {i} ⟨i, rfl, hi⟩ hs,
+      isAffineMap_iConvexComb.map_convexCombPair, StdSimplex.restrict_singleton,
+      iConvexComb_single i f] at hw
+    refine hF.left_mem_of_mem_Ioo (hf i hi) ?_ hw <|
+      convexCombPair_mem_Ioo (hpos (· ∈ ({i} : Set ι)) ⟨i, rfl, hi⟩) (hpos (· ∉ _) hs) _
+    exact hC.iConvexComb_mem fun j hj ↦ hf j fun h ↦ by
+      simpa [h] using Finsupp.mem_support_iff.2 hj
+  · obtain rfl : w = .single i := StdSimplex.support_weights_eq_singleton.1 <| by
+      ext j; by_cases hj : j = i <;> simp_all
+    simpa using hw
+
+/-- If a convex combination of points of a convex set `C` lies in a face `F` of `C`, then so does
+every point in the support of the combination. -/
+theorem IsFaceOf.mem_of_mem_sConvexComb {F C : Set X} (hF : IsFaceOf 𝕜 F C)
+    (hC : IsConvexSet 𝕜 C) {w : StdSimplex 𝕜 X} (hwC : ↑w.weights.support ⊆ C)
+    (hw : w.sConvexComb ∈ F) {x : X} (hx : x ∈ w.weights.support) : x ∈ F :=
+  hF.mem_of_mem_iConvexComb hC (fun _ hy ↦ hwC <| by simpa) (iConvexComb_id w ▸ hw) hx
+
+/-- A face of the convex hull of `s` is the convex hull of the points of `s` it contains. -/
+theorem IsFaceOf.eq_convexHull_inter {F s : Set X} (hF : IsFaceOf 𝕜 F (convexHull 𝕜 s)) :
+    F = convexHull 𝕜 (F ∩ s) := by
+  refine (convexHull_min Set.inter_subset_left hF.isConvexSet).antisymm' fun z hz ↦ ?_
+  obtain ⟨_, rfl⟩ := convexHull_range (R := 𝕜) (Subtype.val : s → X) ▸ Subtype.range_coe (s := s) ▸
+    hF.le hz
+  refine IsConvexSet.convexHull.iConvexComb_mem fun i hi ↦ subset_convexHull_self ⟨?_, i.property⟩
+  apply hF.mem_of_mem_iConvexComb .convexHull (fun j _ ↦ subset_convexHull_self j.property) hz
+  exact Finsupp.mem_support_iff.mpr hi
+
+end DivisionSemiring
+
 section IsCancelConvexSpace
 
 variable [DivisionSemiring R] [LinearOrder R] [IsStrictOrderedRing R]
