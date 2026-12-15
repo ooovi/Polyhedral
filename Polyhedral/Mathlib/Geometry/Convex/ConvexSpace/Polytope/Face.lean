@@ -32,8 +32,8 @@ theorem face_isPolytope {P F : Set X} (hP : IsPolytope R P) (hF : IsFaceOf R F P
     IsPolytope R F := by
   classical
   obtain ⟨t, rfl⟩ := hP.exists_finset_convexHull
-  apply IsPolytope.of_finset <| t.filter (· ∈ F)
-  simpa [Set.inter_comm, Set.ofPred_and] using hF.eq_convexHull_inter.symm.trans rfl
+  rw [← hF.eq_convexHull_inter.symm.trans rfl]
+  exact IsPolytope.convexHull_of_finite (Set.toFinite _)
 
 instance {P : Polytope R X} : CoeOut (ConvexSet.Face (P : ConvexSet R X)) (Polytope R X) where
   coe F := ⟨_, IsPolytope.face_isPolytope P.isPolytope F.isFaceOf⟩

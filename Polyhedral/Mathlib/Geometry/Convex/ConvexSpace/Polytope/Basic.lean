@@ -33,16 +33,6 @@ variable [ConvexSpace R X]
 
 variable {P : Set X}
 
-/-- Construct a polytope from a finite set of generators. -/
-lemma of_finset {P : Set X} (t : Finset X) (h : convexHull R (t : Set X) = P) :
-    IsPolytope R P :=
-  h ▸ convexHull_of_finite t.finite_toSet
-
-/-- Construct a polytope from a finite set of generators. -/
-lemma of_finite {P : Set X} {t : Set X} (ht : t.Finite) (h : convexHull R t = P) :
-    IsPolytope R P :=
-  h ▸ convexHull_of_finite ht
-
 variable [ConvexSpace R Y] {f : X → Y}
 
 /-- The product of two polytopes is a polytope. -/
@@ -50,8 +40,8 @@ protected lemma prod {P₁ : Set X} {P₂ : Set Y} (hP₁ : IsPolytope R P₁) (
     IsPolytope R (P₁ ×ˢ P₂) := by classical
   obtain ⟨v₁, rfl⟩ := hP₁.exists_finset_convexHull
   obtain ⟨v₂, rfl⟩ := hP₂.exists_finset_convexHull
-  apply of_finset (v₁ ×ˢ v₂)
-  rw [Finset.coe_product, convexHull_prod]
+  rw [← convexHull_prod, ← Finset.coe_product]
+  exact convexHull_of_finite (Finset.finite_toSet _)
 
 end Semiring
 
