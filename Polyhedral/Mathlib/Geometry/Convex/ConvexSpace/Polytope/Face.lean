@@ -78,7 +78,7 @@ theorem IsPolytope.face_isPolytope (hC : IsPolytope R C) (hF : IsFaceOf R F C) :
     IsPolytope R (F : Set A) := by
   let : ConvexSpace R (Homogenization R A) := ConvexSpace.ofModule
   have homF := (IsHomogenization.canonical R A).homogenize_isFaceOf hC.isConvexSet hF
-  have := PointedCone.IsFaceOf.fg (IsPolytope.homogenize_fg _ hC) homF
+  have := PointedCone.IsFaceOf.fg (hC.homogenize_fg _) homF
   convert this.dehomogenize_isPolytope (fun _ a b ↦ weight_pos_of_mem_homogenize a b)
   rw [dehomogenize_homogenize _  hF.isConvexSet]
 
@@ -98,7 +98,7 @@ private noncomputable instance Polytope.faceHomogenizationGradeOrder (P : Polyto
     GradeOrder ℕ (Face (P : ConvexSet R A)) := by
   let : ConvexSpace R (Homogenization R A) := ConvexSpace.ofModule
   let ℋ := IsHomogenization.canonical R A
-  have : (homogenize _ (P : ConvexSet R A)).FG := IsPolytope.homogenize_fg ℋ P.isPolytope
+  have : (homogenize ℋ (P : ConvexSet R A)).FG := P.isPolytope.homogenize_fg ℋ
   let := PointedCone.FG.gradeOrder_finrank this
   refine GradeOrder.liftRight _ (face_homogenizeIso ℋ P).strictMono ?_
   exact fun x y ↦ (apply_covBy_apply_iff _).mpr
