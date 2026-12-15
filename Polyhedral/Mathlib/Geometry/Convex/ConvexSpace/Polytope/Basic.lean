@@ -45,42 +45,6 @@ protected lemma prod {P₁ : Set X} {P₂ : Set Y} (hP₁ : IsPolytope R P₁) (
 
 end Semiring
 
-section Field
-
-variable [Field R] [PartialOrder R] [IsStrictOrderedRing R]
-variable [ConvexSpace R X]
-variable [AddCommGroup V] [Module R V]
-variable [AddTorsor V X]
-
-variable {P P₁ P₂ : Set X}
-
-protected theorem inter (hP₁ : IsPolytope R P₁) (hP₂ : IsPolytope R P₂) :
-    IsPolytope R (P₁ ∩ P₂) := by
-  -- TODO:
-  -- * homogenize to a cone
-  -- * use that the homogenization is FG
-  -- * use orderIso structure
-  sorry
-
-protected theorem sInter {s : Set (Set X)} (hs : s.Finite) (hs' : s.Nonempty)
-    (h : ∀ P ∈ s, IsPolytope R P) : IsPolytope R (⋂₀ s) := by
-  induction s, hs using Set.Finite.induction_on with
-  | empty => simp at hs'
-  | insert _ _ h' =>
-    rename Set (Set X) => t
-    simp only [Set.mem_insert_iff, forall_eq_or_imp, Set.sInter_insert] at ⊢ h
-    by_cases htt : t.Nonempty
-    · exact IsPolytope.inter h.1 (h' htt h.2)
-    · rw [Set.not_nonempty_iff_eq_empty] at htt
-      simp [htt, h.1]
-
-protected theorem iInter {s : Set (Set X)} (hs : s.Finite) (hs' : s.Nonempty)
-    (h : ∀ P ∈ s, IsPolytope R P) : IsPolytope R (⋂ P ∈ s, P) := by
-  rw [← Set.sInter_eq_biInter]
-  exact IsPolytope.sInter hs hs' h
-
-end Field
-
 end IsPolytope
 
 end Convexity

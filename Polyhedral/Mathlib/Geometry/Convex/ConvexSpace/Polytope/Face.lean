@@ -96,7 +96,7 @@ private noncomputable instance Polytope.faceHomogenizationGradeOrder (P : Polyto
     GradeOrder ℕ (Face (P : ConvexSet R A)) := by
   let : ConvexSpace R (Homogenization R A) := ConvexSpace.ofModule
   let ℋ := IsHomogenization.canonical R A
-  have : (homogenize _ (P : ConvexSet R A)).FG := IsPolytope.homogenize_fg ℋ P.isPolytope
+  have : (homogenize ℋ (P : ConvexSet R A)).FG := P.isPolytope.homogenize_fg ℋ
   let := PointedCone.FG.gradeOrder_finrank this
   refine GradeOrder.liftRight _ (face_homogenizeIso ℋ P).strictMono ?_
   exact fun x y ↦ (apply_covBy_apply_iff _).mpr
