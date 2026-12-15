@@ -133,7 +133,7 @@ private lemma dual_auxGenSet (hs : s.Finite) :
     exact Submodule.smul_mem _ _ (Submodule.subset_span rfl)
   simp only [map_sub, map_smul, smul_eq_mul, sub_nonneg]
   obtain hzw | hzw := lt_or_ge (p z w) 0
-  · rw [← _root_.mul_le_mul_right_of_neg (inv_neg''.mpr hzw), mul_inv_cancel_right₀ hzw.ne]
+  · rw [← _root_.mul_le_mul_right_of_neg (inv_neg_iff.mpr hzw), mul_inv_cancel_right₀ hzw.ne]
     exact Finset.le_max' _ (p z v * (p z w)⁻¹) <|
       Finset.mem_image.mpr ⟨z, Finset.mem_filter.mpr ⟨hzS, hzw⟩, rfl⟩
   obtain ⟨y, hy, t_eq : _ = u⟩ := Finset.mem_image.mp <|

@@ -49,7 +49,7 @@ def homogenize (s : Set A) : SubMulAction₀ R≥0 W := R≥0 ∙ (ℋ.ofPoint '
 
 lemma mem_homogenize {s : Set A} {x : W} :
     x ∈ homogenize ℋ s ↔ x = 0 ∨ ∃ y ∈ s, ∃ r : R, 0 ≤ r ∧ x = r • ℋ.ofPoint y := by
-  simp [homogenize, mem_smulSet]
+  simp [homogenize, mem_smulSet, Nonneg.exists]
 
 variable {ℋ} in
 lemma mem_homogenize_iff_exist_lt_zero {s : Set A} {x : W} (hx : x ∈ homogenize ℋ s) :
@@ -60,12 +60,12 @@ lemma mem_homogenize_iff_exist_lt_zero {s : Set A} {x : W} (hx : x ∈ homogeniz
 
 lemma mem_homogenize_iff_ne_zero {s : Set A} {x : W} (hx : x ≠ 0) :
     x ∈ homogenize ℋ s ↔ ∃ y ∈ s, ∃ r : R, 0 ≤ r ∧ x = r • ℋ.ofPoint y := by
-  simp [homogenize, mem_smulSet_of_ne_zero hx]
+  simp [homogenize, mem_smulSet_of_ne_zero hx, Nonneg.exists]
 
 lemma mem_homogenize_iff_nonempty {s : Set A} {x : W} (hs : s.Nonempty) :
     x ∈ homogenize ℋ s ↔ ∃ y ∈ s, ∃ r : R, 0 ≤ r ∧ x = r • ℋ.ofPoint y := by
   have : (ℋ.ofPoint '' s).Nonempty := Set.image_nonempty.mpr hs
-  simp [homogenize, mem_smulSet_of_nonempty this]
+  simp [homogenize, mem_smulSet_of_nonempty this, Nonneg.exists]
 
 @[simp] lemma homogenize_empty : homogenize ℋ (∅ : Set A) = ⊥ := by
   ext x; simp [homogenize]

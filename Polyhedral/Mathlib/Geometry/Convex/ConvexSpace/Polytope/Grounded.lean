@@ -51,8 +51,8 @@ namespace IsGroundedPolytope
 /-- A grounded polytope is a polytope. -/
 lemma isPolytope (P : Set X)
     (h : IsGroundedPolytope R S P) : IsPolytope R P := by
-  obtain ⟨t, _, hP⟩ := h
-  exact ⟨t, hP⟩
+  obtain ⟨t, _, rfl⟩ := h
+  exact .convexHull_of_finite t.finite_toSet
 
 protected lemma empty : IsGroundedPolytope R S ∅ := ⟨∅, by simp, by simp⟩
 

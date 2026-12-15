@@ -93,9 +93,8 @@ theorem exists_convexCombPair_convexCombPair_eq {a b a₁ b₁ a₂ b₂ : R}
     rcases eq_or_ne (p + q) 0 with h | h
     · obtain ⟨rfl, rfl⟩ := (add_eq_zero_iff_of_nonneg hp hq).1 h
       exact ⟨1, 0, by simp⟩
-    · have hpq := inv_nonneg.2 (add_nonneg hp hq)
-      exact ⟨_, _, mul_nonneg hpq hp, mul_nonneg hpq hq, by rw [← mul_add, inv_mul_cancel₀ h],
-        (mul_inv_cancel_left₀ h p).symm⟩
+    · exact ⟨(p + q)⁻¹ * p, (p + q)⁻¹ * q, by positivity, by positivity,
+        by rw [← mul_add, inv_mul_cancel₀ h], (mul_inv_cancel_left₀ h p).symm⟩
   obtain ⟨c, d, hc, hd, hcd, H⟩ := normalize _ _ (mul_nonneg ha ha₁) (mul_nonneg hb ha₂)
   obtain ⟨c', d', hc', hd', hcd', H'⟩ := normalize _ _ (mul_nonneg ha hb₁) (mul_nonneg hb hb₂)
   exact ⟨_, convexCombPair_mem_Icc hc hd hcd, _, convexCombPair_mem_Icc hc' hd' hcd',

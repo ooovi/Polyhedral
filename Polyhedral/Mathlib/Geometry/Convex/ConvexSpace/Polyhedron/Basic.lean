@@ -51,7 +51,7 @@ protected lemma singleton (x : A) : IsPolyhedron R {x} := ⟨⊥, .bot, {x}, by 
 variable (R A) in
 protected lemma univ : IsPolyhedron R (⊤ : Set A) := by
   let x := Classical.arbitrary A
-  refine ⟨⊤, .top, {x}, .singleton R x, ?_⟩
+  refine ⟨⊤, .top, {x}, .singleton x, ?_⟩
   -- TODO: implement `⊤ +ᵥ _ = ⊤` and shorten this proof.
   ext z
   simp only [Set.top_eq_univ, Set.mem_univ, Submodule.top_coe, Set.vadd_singleton, Set.image_univ,

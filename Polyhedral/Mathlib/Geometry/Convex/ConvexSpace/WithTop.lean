@@ -96,8 +96,8 @@ instance : ConvexSpace R (WithTop X) :=
           exact hF fun v hv ↦ not_not.1 fun h ↦ hc ⟨v, hv, h⟩
         have h₁ : c (F.map c) = ⊤ := by simpa [htop, ← Finsupp.mem_support_iff] using hc
         have h₂ : c F.sConvexComb = ⊤ := by
-          simp only [htop, weights_sConvexComb, Finsupp.sum, Finsupp.coe_finsetSum,
-            Finsupp.coe_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, ne_eq]
+          simp only [htop, weights_sConvexComb, Finsupp.sum, sum_apply, smul_apply, smul_eq_mul,
+            ne_eq]
           obtain ⟨v₀, hv₀, hv₀'⟩ := hc
           exact (Finset.sum_pos' (fun d _ ↦ mul_nonneg (F.weights_nonneg d) (d.weights_nonneg ⊤))
             ⟨v₀, hv₀, mul_pos ((F.weights_nonneg v₀).lt_of_ne' (Finsupp.mem_support_iff.1 hv₀))

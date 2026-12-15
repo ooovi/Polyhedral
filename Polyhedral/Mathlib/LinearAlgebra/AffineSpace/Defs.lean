@@ -20,16 +20,6 @@ variable (R : Type*) [Ring R]
 variable {V : Type*} [AddCommGroup V] [Module R V]
 variable {A : Type*} [AddTorsor V A]
 
-lemma spanPoints_empty : spanPoints R (∅ : Set A) = ∅ := by simp [spanPoints]
-
-@[gcongr]
-lemma spanPoints_mono {F G : Set A} (hFG : G ⊆ F) : spanPoints R G ⊆ spanPoints R F :=
-  fun _p ⟨p₁, hp₁, v, hv, hp⟩ =>
-    ⟨p₁, hFG hp₁, v, Submodule.span_mono (Set.vsub_subset_vsub hFG hFG) hv, hp⟩
-
-lemma spanPoints_monotone : Monotone (spanPoints R : Set A → Set A) :=
-  fun _ _ => spanPoints_mono R
-
 noncomputable def rank (s : Set A) := Module.rank R (affineSpan R s).direction
 
 noncomputable def finrank (s : Set A) := Module.finrank R (affineSpan R s).direction
