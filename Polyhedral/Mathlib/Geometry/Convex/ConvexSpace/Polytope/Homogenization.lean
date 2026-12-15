@@ -32,6 +32,8 @@ variable (ℋ : IsHomogenization R A W)
 
 open PointedCone
 
+namespace Convexity
+
 /-- The homogenization of a polytope is a finitely generated cone. -/
 theorem IsPolytope.homogenize_fg {C : Set A} (hCfg : IsPolytope R C) :
     (homogenize ℋ C).FG := by
@@ -43,9 +45,9 @@ theorem IsPolytope.homogenize_fg {C : Set A} (hCfg : IsPolytope R C) :
   exact (PointedCone.hull_convexHull (ℋ.ofPoint '' t)).symm
 
 /-- A convex set is a polytope iff its homogenization is a finitely generated cone. -/
-theorem IsPolytope.iff_homogenize_fg {C : Set A} (hC : IsConvexSet R C) :
+theorem isPolytope_iff_homogenize_fg {C : Set A} (hC : IsConvexSet R C) :
     IsPolytope R C ↔ (homogenize ℋ C).FG := by classical
-  refine ⟨homogenize_fg _, fun hfg ↦ ?_⟩
+  refine ⟨IsPolytope.homogenize_fg _, fun hfg ↦ ?_⟩
   -- get cone generators that lie in the embedding of A
   obtain ⟨g, hg, hs⟩ := homogenize_fg_ofPoint_range hfg
   -- show the un-embedded generators generate C
@@ -66,24 +68,26 @@ theorem IsPolytope.iff_homogenize_fg {C : Set A} (hC : IsConvexSet R C) :
   rw [hC']
   exact IsPolytope.convexHull_of_finite (g.finite_toSet.preimage ℋ.ofPoint_injective.injOn)
 
+end Convexity
+
 end Ring
 
 section Field
 
-variable [Field R] [LinearOrder R] [IsStrictOrderedRing R]
-variable [AddCommGroup V] [Module R V]
-variable [AddCommGroup W] [Module R W] [ConvexSpace R W]
-variable [AddTorsor V A] [ConvexSpace R A] [IsAffineConvexSpace R V A]
+variable {𝕜 : Type*} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+variable [AddCommGroup V] [Module 𝕜 V]
+variable [AddCommGroup W] [Module 𝕜 W] [ConvexSpace 𝕜 W]
+variable [AddTorsor V A] [ConvexSpace 𝕜 A] [IsAffineConvexSpace 𝕜 V A]
 
-variable [IsModuleConvexSpace R W]
+variable [IsModuleConvexSpace 𝕜 W]
 
-variable {ℋ : IsHomogenization R A W}
+variable {ℋ : IsHomogenization 𝕜 A W}
 
 open Pointwise Submodule in
 /-- Dehomogenizing a finitely generated positive cone yields a polytope. -/
-theorem PointedCone.FG.dehomogenize_isPolytope {C : PointedCone R W} (h : C.FG)
-    (hc : C ≤ ℋ.weight.positive) : IsPolytope R (Convexity.dehomogenize ℋ C : Set A) := by
-  rw [IsPolytope.iff_homogenize_fg ℋ (dehomogenize_isConvexSet ℋ C)]
+theorem PointedCone.FG.dehomogenize_isPolytope {C : PointedCone 𝕜 W} (h : C.FG)
+    (hc : C ≤ ℋ.weight.positive) : IsPolytope 𝕜 (Convexity.dehomogenize ℋ C : Set A) := by
+  rw [isPolytope_iff_homogenize_fg ℋ (dehomogenize_isConvexSet ℋ C)]
   simpa [homogenize_dehomogenize_of_le_positive hc]
 
 @[deprecated (since := "2026-12-11")]
