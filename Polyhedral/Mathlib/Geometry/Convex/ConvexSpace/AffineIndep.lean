@@ -179,8 +179,7 @@ subsets of `ι`. In particular, the face lattice of a simplex is a Boolean latti
 def faceOrderIso (hp : IsAffineIndep 𝕜 p) : Face (.convexHull 𝕜 (Set.range p)) ≃o Set ι :=
   Equiv.toOrderIso
     { toFun F := p ⁻¹' F
-      invFun s := ⟨ConvexSet.convexHull 𝕜 (p '' s),
-        hp.isFaceOf_convexHull_range_iff.2 ⟨s, ConvexSet.coe_convexHull _⟩⟩
+      invFun s := ⟨.convexHull 𝕜 (p '' s), hp.isFaceOf_convexHull_image s⟩
       left_inv F := SetLike.coe_injective <| by
         obtain ⟨s, hs⟩ := hp.isFaceOf_convexHull_range_iff.1 F.isFaceOf
         simp [← hs, show p ⁻¹' convexHull 𝕜 (p '' s) = s from Set.ext (hp.mem_convexHull_iff · s)]
