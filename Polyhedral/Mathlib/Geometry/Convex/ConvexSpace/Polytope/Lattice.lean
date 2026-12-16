@@ -5,10 +5,8 @@ Authors: Martin Winter, Olivia Röhrig
 -/
 module
 
+public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.Polytope.Inter
 public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.Polytope.Pointwise
-public import Polyhedral.Mathlib.Data.SetLike.IsConcrete
-public import Polyhedral.Mathlib.Algebra.Group.Pointwise.SetLike.Basic
-public import Polyhedral.Mathlib.Algebra.Group.Pointwise.SetLike.Scalar
 public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.Set.Lattice
 
 /-! This file defines polytopes as bundles objects. -/
@@ -112,23 +110,24 @@ end Semiring
 
 section Field
 
-variable [Field R] [PartialOrder R] [IsStrictOrderedRing R]
-variable [ConvexSpace R X]
-variable [AddCommGroup V] [Module R V]
-variable [AddTorsor V X]
+open Affine
 
+/- TODO: generalize to division rings once `PointedCone.inf_fg` is proven over `DivisionRing`. -/
+variable {𝕜 : Type*} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+variable [AddCommGroup V] [Module 𝕜 V]
+variable [AffineSpace V X] [ConvexSpace 𝕜 X] [IsAffineConvexSpace 𝕜 V X]
 
 /- # Min -/
 
-/-- The infimum of two convex sets is a convex set. -/
-instance : Min (Polytope R X) where
+/-- The infimum of two polytopes is their intersection. -/
+instance : Min (Polytope 𝕜 X) where
   min P₁ P₂ := ⟨_, P₁.isPolytope.inter P₂.isPolytope⟩
 
-instance : IsConcreteMin (Polytope R X) X := ⟨fun _ _ => rfl⟩
+instance : IsConcreteMin (Polytope 𝕜 X) X := ⟨fun _ _ => rfl⟩
 
-instance : SemilatticeInf (Polytope R X) := .ofSetLike ..
+instance : SemilatticeInf (Polytope 𝕜 X) := .ofSetLike ..
 
-instance : Lattice (Polytope R X) where
+instance : Lattice (Polytope 𝕜 X) where
 
 end Field
 

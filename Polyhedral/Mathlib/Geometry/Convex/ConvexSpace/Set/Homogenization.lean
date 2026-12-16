@@ -8,7 +8,7 @@ module
 public import Polyhedral.Mathlib.Geometry.Convex.Cone.Pointed.Convexity
 public import Polyhedral.Mathlib.Geometry.Convex.Cone.Pointed.Lineal
 public import Polyhedral.Mathlib.LinearAlgebra.AffineSpace.Homogenization.IsHomogenization
-public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.Polytope.Lattice
+public import Polyhedral.Mathlib.Geometry.Convex.ConvexSpace.Set.Lattice
 
 /-! This file defines homogenization of convex sets in affine spaces. -/
 
@@ -133,6 +133,10 @@ lemma dehomogenize_mono {C₁ C₂ : PointedCone R W} (h : C₁ ≤ C₂) :
 
 lemma dehomogenize_monotone : Monotone (dehomogenize ℋ) :=
   fun _ _ => dehomogenize_mono _
+
+@[simp]
+lemma dehomogenize_inf (C₁ C₂ : PointedCone R W) :
+    dehomogenize ℋ (C₁ ⊓ C₂) = dehomogenize ℋ C₁ ∩ dehomogenize ℋ C₂ := rfl
 
 -- This lemma is just `Set.image_preimage_eq_inter_range` in disguise. It is likely not needed.
 lemma ofPoint_dehomogenize_eq_inter_ofPoint (C : PointedCone R W) :

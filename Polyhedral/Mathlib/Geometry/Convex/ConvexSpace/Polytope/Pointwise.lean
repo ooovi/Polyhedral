@@ -59,8 +59,8 @@ variable [AddCommGroup V] [Module R V] [ConvexSpace R V] [IsModuleConvexSpace R 
 /-- The pointwise negation of a polytope is a polytope. -/
 protected lemma neg {P : Set V} (hP : IsPolytope R P) : IsPolytope R (-P) := by classical
   obtain ⟨s, rfl⟩ := hP.exists_finset_convexHull
-  apply IsPolytope.of_finset (-s)
   rw [convexHull_neg, ← Finset.coe_neg]
+  exact convexHull_of_finite (Finset.finite_toSet (-s))
 
 /-- The Minkowski difference of two polytopes is a polytope. -/
 protected lemma sub {P₁ : Set V} {P₂ : Set V}
