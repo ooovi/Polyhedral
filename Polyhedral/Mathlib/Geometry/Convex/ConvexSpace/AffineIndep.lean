@@ -18,7 +18,7 @@ public import Mathlib.Tactic.FunProp
 This file defines affine independence of families of points in a convex space. The API follows
 `Mathlib.LinearAlgebra.AffineSpace.Independent`.
 
-##  we dntMain definitions
+##  Main definitions
 
 * `Convexity.IsAffineIndep`: a family is affinely independent if its convex-combination
   map is injective.
