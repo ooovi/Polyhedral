@@ -166,12 +166,13 @@ variable {p : ι → X}
 
 namespace IsAffineIndep
 
-/-- The faces of the convex hull of an affinely independent family are exactly the convex hulls
-of its subfamilies. -/
+/-- A set is a face of the convex hull of an affinely independent family if and only if it is the
+convex hull of the points of the family it contains. In particular, the faces are exactly the
+convex hulls of the subfamilies. -/
 theorem isFaceOf_convexHull_range_iff (hp : IsAffineIndep 𝕜 p) {F : Set X} :
-    IsFaceOf 𝕜 F (convexHull 𝕜 (Set.range p)) ↔ ∃ s : Set ι, convexHull 𝕜 (p '' s) = F :=
-  ⟨fun hF ↦ ⟨p ⁻¹' F, (Set.image_preimage_eq_inter_range ▸ hF.eq_convexHull_inter).symm⟩,
-    fun ⟨s, hs⟩ ↦ hs ▸ hp.isFaceOf_convexHull_image s⟩
+    IsFaceOf 𝕜 F (convexHull 𝕜 (Set.range p)) ↔ convexHull 𝕜 (p '' (p ⁻¹' F)) = F :=
+  ⟨fun hF ↦ (Set.image_preimage_eq_inter_range ▸ hF.eq_convexHull_inter).symm,
+    fun h ↦ h ▸ hp.isFaceOf_convexHull_image _⟩
 
 open ConvexSet in
 /-- The faces of the convex hull of an affinely independent family `p : ι → X` correspond to the
@@ -180,9 +181,7 @@ def faceOrderIso (hp : IsAffineIndep 𝕜 p) : Face (.convexHull 𝕜 (Set.range
   Equiv.toOrderIso
     { toFun F := p ⁻¹' F
       invFun s := ⟨.convexHull 𝕜 (p '' s), hp.isFaceOf_convexHull_image s⟩
-      left_inv F := SetLike.coe_injective <| by
-        obtain ⟨s, hs⟩ := hp.isFaceOf_convexHull_range_iff.1 F.isFaceOf
-        simp [← hs, show p ⁻¹' convexHull 𝕜 (p '' s) = s from Set.ext (hp.mem_convexHull_iff · s)]
+      left_inv F := SetLike.coe_injective <| hp.isFaceOf_convexHull_range_iff.1 F.isFaceOf
       right_inv s := Set.ext (hp.mem_convexHull_iff · s) }
     (fun _ _ h ↦ Set.preimage_mono h) fun _ _ h ↦ convexHull_mono (Set.image_mono h)
 
