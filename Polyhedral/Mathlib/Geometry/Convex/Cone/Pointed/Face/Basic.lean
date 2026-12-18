@@ -35,20 +35,12 @@ variable {C F : PointedCone R M}
 
 namespace IsFaceOf
 
-/-- A face of a salient cone is salient. -/
-theorem salient (hC : C.Salient) (hF : F.IsFaceOf C) : F.Salient :=
-  hC.of_le_salient hF.le
-
-/-- A cone is salient if it has a salient face. -/
-lemma salient_of_salient (hF : F.IsFaceOf C) (hF' : F.Salient) : C.Salient := by
-  intro x hx y hy hxy
+/-- A face of a cone is salient if and only if the cone is salient. -/
+lemma salient_iff (hF : F.IsFaceOf C) : F.Salient ↔ C.Salient := by
+  refine ⟨fun hF' x hx y hy hxy => ?_, fun hC => hC.of_le_salient hF.le⟩
   have hsum : x + y ∈ F := hxy ▸ F.zero_mem
   obtain ⟨hxF, hyF⟩ := (hF.add_mem_iff_mem hx hy).mp hsum
   exact hF' x hxF y hyF hxy
-
-/-- A face of a cone is salient if and only if the cone is salient. -/
-lemma salient_iff (hF : F.IsFaceOf C) : F.Salient ↔ C.Salient :=
-  ⟨hF.salient_of_salient, hF.salient⟩
 
 end IsFaceOf
 
@@ -62,7 +54,7 @@ lemma IsFaceOf.bot_of_salient (hC : C.Salient) : (⊥ : PointedCone R M).IsFaceO
 
 /-- The zero cone is a face of a cone if and only if the cone is salient. -/
 lemma bot_isFaceOf_iff : (⊥ : PointedCone R M).IsFaceOf C ↔ C.Salient :=
-  ⟨fun h ↦ h.salient_of_salient .bot, IsFaceOf.bot_of_salient⟩
+  ⟨fun h ↦ h.salient_iff.mp .bot, IsFaceOf.bot_of_salient⟩
 
 end Semiring
 

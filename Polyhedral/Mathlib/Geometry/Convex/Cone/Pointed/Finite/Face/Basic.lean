@@ -246,7 +246,7 @@ lemma Face.rank_one_of_atom (hfg : C.FG) (hsal : C.Salient)
   · absurd (Face.rank_eq_zero_iff hsal).mp <| Cardinal.lt_one_iff.mp h
     exact hF.ne_bot
   have h1 : (F : PointedCone R M).FG := IsFaceOf.fg hfg F.isFaceOf
-  have h2 : (F : PointedCone R M).Salient := IsFaceOf.salient hsal F.isFaceOf
+  have h2 : (F : PointedCone R M).Salient := F.isFaceOf.salient_iff.mpr hsal
   obtain ⟨x, hx0, hxF⟩ := by
     refine FG.exists_ray h1 (fun h3 ↦ ?_) h2
     replace h : (F : PointedCone R M).rank ≥ 1 := h
