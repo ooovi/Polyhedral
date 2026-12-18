@@ -20,14 +20,25 @@ variable {R V A X : Type*}
 
 open Convexity IsConvexSet Affine
 
-namespace Convexity
+namespace Convexity.IsPolytope
 
 section DivisionSemiring
 
 variable [DivisionSemiring R] [LinearOrder R] [IsStrictOrderedRing R]
-variable [ConvexSpace R X] [IsCancelConvexSpace R X]
+variable [ConvexSpace R X]
 
-variable {P : Set X}
+/-- A face of a polytope is a polytope. -/
+theorem face_isPolytope {P F : Set X} (hP : IsPolytope R P) (hF : IsFaceOf R F P) :
+    IsPolytope R F := by
+  classical
+  obtain ⟨t, rfl⟩ := hP.exists_finset_convexHull
+  rw [← hF.eq_convexHull_inter.symm.trans rfl]
+  exact IsPolytope.convexHull_of_finite (Set.toFinite _)
+
+instance {P : Polytope R X} : CoeOut (P : ConvexSet R X).Face (Polytope R X) where
+  coe F := ⟨_, IsPolytope.face_isPolytope P.isPolytope F.isFaceOf⟩
+
+variable {P : Set X} [IsCancelConvexSpace R X]
 
 open Finset in
 /-- Krein-Milman theorem for polytopes: every polytope is the convex hull of its vertices,
@@ -64,6 +75,8 @@ alias krein_milman := exists_finset_convexHull_isFaceOf_singleton
 
 end DivisionSemiring
 
+end IsPolytope
+
 section Field
 
 variable [Field R] [LinearOrder R] [IsStrictOrderedRing R]
@@ -72,23 +85,8 @@ variable [AddTorsor V A] [ConvexSpace R A] [IsAffineConvexSpace R V A]
 
 variable {C F : Set A}
 
-include V in
-/-- Faces of polytopes are polytopes. -/
-theorem IsPolytope.face_isPolytope (hC : IsPolytope R C) (hF : IsFaceOf R F C) :
-    IsPolytope R (F : Set A) := by
-  let : ConvexSpace R (Homogenization R A) := ConvexSpace.ofModule
-  have homF := (IsHomogenization.canonical R A).homogenize_isFaceOf hC.isConvexSet hF
-  have := PointedCone.IsFaceOf.fg (hC.homogenize_fg _) homF
-  convert this.dehomogenize_isPolytope (fun _ a b ↦ weight_pos_of_mem_homogenize a b)
-  rw [dehomogenize_homogenize _  hF.isConvexSet]
-
 open ConvexSet
 
-include V in
-instance {P : Polytope R A} : CoeOut (Face (P : ConvexSet R A)) (Polytope R A) where
-  coe F := ⟨_, IsPolytope.face_isPolytope P.isPolytope F.isFaceOf⟩
-
-include V in
 /-- The face lattice of a polytope as a graded order with grading given by the dimensions of
 homogenization cones.
 
