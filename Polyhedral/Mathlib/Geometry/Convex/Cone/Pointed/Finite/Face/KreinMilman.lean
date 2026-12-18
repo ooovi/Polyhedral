@@ -70,7 +70,7 @@ theorem FG.exists_finset_hull_isFaceOf_hull_singleton (hfg : C.FG) (hsal : C.Sal
     homogenize_dehomogenize_of_le_positive hgℋ
   -- the slice is a polytope; apply the Krein-Milman theorem for polytopes
   obtain ⟨s, hs, hsf⟩ :=
-    IsPolytope.exists_finset_convexHull_isFaceOf_singleton (hfg.dehomogenize_isPolytope hgℋ)
+    (hfg.dehomogenize_isPolytope hgℋ).exists_finset_convexHull_isFaceOf_singleton
   -- the homogenized vertices span `C`, and each spans a face of `C`
   refine ⟨s.image ℋ.ofPoint, ?_, Finset.forall_mem_image.mpr fun p hp ↦ ?_⟩
   · rw [Finset.coe_image, hull_image_ofPoint_eq_homogenize_convexHull, hs, hhom]
