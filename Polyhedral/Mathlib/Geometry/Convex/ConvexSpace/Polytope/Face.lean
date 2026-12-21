@@ -33,10 +33,10 @@ theorem face_isPolytope {P F : Set X} (hP : IsPolytope R P) (hF : IsFaceOf R F P
   classical
   obtain ⟨t, rfl⟩ := hP.exists_finset_convexHull
   rw [← hF.eq_convexHull_inter.symm.trans rfl]
-  exact .convexHull_of_finite (Set.toFinite _)
+  exact .convexHull_of_finite (Set.toFinite _)
 
-instance {P : Polytope R X} : CoeOut (P : ConvexSet R X).Face (Polytope R X) where
-  coe F := ⟨_, P.isPolytope.face_isPolytope F.isFaceOf⟩
+instance {P : Polytope R X} : CoeOut ((P : ConvexSet R X).Face ) (Polytope R X) where
+  coe F := ⟨_, .face_isPolytope P.isPolytope F.isFaceOf⟩
 
 variable {P : Set X} [IsCancelConvexSpace R X]
 
@@ -96,7 +96,7 @@ private noncomputable instance Polytope.faceHomogenizationGradeOrder (P : Polyto
     GradeOrder ℕ (Face (P : ConvexSet R A)) := by
   let : ConvexSpace R (Homogenization R A) := ConvexSpace.ofModule
   let ℋ := IsHomogenization.canonical R A
-  have : (homogenize ℋ (P : ConvexSet R A)).FG := P.isPolytope.homogenize_fg ℋ
+  have : (homogenize _ (P : ConvexSet R A)).FG := IsPolytope.homogenize_fg ℋ P.isPolytope
   let := PointedCone.FG.gradeOrder_finrank this
   refine GradeOrder.liftRight _ (face_homogenizeIso ℋ P).strictMono ?_
   exact fun x y ↦ (apply_covBy_apply_iff _).mpr
