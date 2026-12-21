@@ -52,20 +52,12 @@ def IsAffineIndepOn (p : ι → X) (s : Set ι) : Prop :=
 
 attribute [fun_prop] IsAffineIndep
 
+namespace IsAffineIndep
+
 /-- A family with at most one point is affinely independent. -/
 @[nontriviality]
-lemma IsAffineIndep.of_subsingleton [Subsingleton ι] (p : ι → X) : IsAffineIndep R p :=
+lemma of_subsingleton [Subsingleton ι] (p : ι → X) : IsAffineIndep R p :=
   fun _ _ _ ↦ Subsingleton.elim _ _
-
-@[simp]
-protected lemma IsAffineIndepOn.empty (p : ι → X) : IsAffineIndepOn R p ∅ :=
-  .of_subsingleton R _
-
-@[simp]
-protected lemma IsAffineIndepOn.singleton (p : ι → X) (i : ι) : IsAffineIndepOn R p {i} :=
-  .of_subsingleton R _
-
-namespace IsAffineIndep
 
 variable {R} {p : ι → X}
 
@@ -82,8 +74,8 @@ lemma comp_injective {κ : Type*} (hp : IsAffineIndep R p) {f : κ → ι} (hf :
 
 /-- A convex combination of an affinely independent family lies in the convex hull of a
 subfamily if and only if its weights are supported on the subfamily. -/
-theorem iConvexComb_mem_convexHull_image_iff (hp : IsAffineIndep R p) (w : StdSimplex R ι)
-    (s : Set ι) :
+theorem iConvexComb_mem_convexHull_image_iff {s : Set ι} (hp : IsAffineIndep R p)
+    (w : StdSimplex R ι) :
     w.iConvexComb p ∈ convexHull R (p '' s) ↔ ↑w.support ⊆ s := by
   classical
   refine ⟨fun h ↦ ?_, fun h ↦ IsConvexSet.convexHull.iConvexComb_mem fun i hi ↦
@@ -99,7 +91,7 @@ theorem iConvexComb_mem_convexHull_image_iff (hp : IsAffineIndep R p) (w : StdSi
 if it belongs to the subfamily. -/
 protected theorem mem_convexHull_iff (hp : IsAffineIndep R p) (i : ι) (s : Set ι) :
     p i ∈ convexHull R (p '' s) ↔ i ∈ s := by
-  simpa using hp.iConvexComb_mem_convexHull_image_iff (.single i) s
+  simpa using hp.iConvexComb_mem_convexHull_image_iff (.single i)
 
 /-- If `s ⊆ t` are sets of points of an affinely independent family, then the convex hull of `s`
 is a face of the convex hull of `t`. -/
@@ -112,11 +104,33 @@ theorem convexHull_isFaceOf_convexHull (hp : IsAffineIndep R p) {s t : Set X}
   obtain ⟨v, rfl⟩ := convexHull_range (R := R) p ▸ convexHull_mono ht hx
   obtain ⟨w, rfl⟩ := convexHull_range (R := R) p ▸ convexHull_mono ht hy
   rw [← isAffineMap_iConvexComb.map_convexCombPair, hp.iConvexComb_mem_convexHull_image_iff] at hz
-  refine (hp.iConvexComb_mem_convexHull_image_iff v s).mpr fun i hi ↦ hz ?_
+  refine (hp.iConvexComb_mem_convexHull_image_iff v).mpr fun i hi ↦ hz ?_
   have := Finsupp.mem_support_iff.mp hi
   simpa using by positivity
 
+/-- An affinely independent family is affinely independent on every set of indices. -/
+lemma isAffineIndepOn {p : ι → X} (hp : IsAffineIndep R p) (s : Set ι) :
+    IsAffineIndepOn R p s :=
+  hp.comp_injective Subtype.val_injective
+
 end IsAffineIndep
+
+namespace IsAffineIndepOn
+
+/-- Affine independence on a set of indices passes to subsets. -/
+lemma mono {p : ι → X} {s t : Set ι} (ht : IsAffineIndepOn R p t) (hst : s ⊆ t) :
+    IsAffineIndepOn R p s :=
+  IsAffineIndep.comp_injective ht (Set.inclusion_injective hst)
+
+@[simp]
+protected lemma empty (p : ι → X) : IsAffineIndepOn R p ∅ :=
+  .of_subsingleton R _
+
+@[simp]
+protected lemma singleton (p : ι → X) (i : ι) : IsAffineIndepOn R p {i} :=
+  .of_subsingleton R _
+
+end IsAffineIndepOn
 
 end Semiring
 
@@ -175,7 +189,7 @@ convex hulls of the subfamilies. -/
 theorem isFaceOf_convexHull_range_iff (hp : IsAffineIndep 𝕜 p) {F : Set X} :
     IsFaceOf 𝕜 F (convexHull 𝕜 (Set.range p)) ↔ convexHull 𝕜 (p '' (p ⁻¹' F)) = F :=
   ⟨fun hF ↦ (Set.image_preimage_eq_inter_range ▸ hF.eq_convexHull_inter).symm,
-    fun h ↦ h ▸ hp.isFaceOf_convexHull_image _⟩
+    fun h ↦ h ▸ hp.convexHull_isFaceOf_convexHull le_rfl (Set.image_subset_range ..)⟩
 
 open ConvexSet in
 /-- The faces of the convex hull of an affinely independent family `p : ι → X` correspond to the
@@ -183,7 +197,8 @@ subsets of `ι`. In particular, the face lattice of a simplex is a Boolean latti
 def faceOrderIso (hp : IsAffineIndep 𝕜 p) : Face (.convexHull 𝕜 (Set.range p)) ≃o Set ι :=
   Equiv.toOrderIso
     { toFun F := p ⁻¹' F
-      invFun s := ⟨.convexHull 𝕜 (p '' s), hp.isFaceOf_convexHull_image s⟩
+      invFun s := ⟨.convexHull 𝕜 (p '' s),
+        hp.convexHull_isFaceOf_convexHull le_rfl (Set.image_subset_range ..)⟩
       left_inv F := SetLike.coe_injective <| hp.isFaceOf_convexHull_range_iff.1 F.isFaceOf
       right_inv s := Set.ext (hp.mem_convexHull_iff · s) }
     (fun _ _ h ↦ Set.preimage_mono h) fun _ _ h ↦ convexHull_mono (Set.image_mono h)
