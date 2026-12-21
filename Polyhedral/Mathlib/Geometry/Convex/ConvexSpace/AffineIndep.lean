@@ -101,16 +101,19 @@ protected theorem mem_convexHull_iff (hp : IsAffineIndep R p) (i : ι) (s : Set 
     p i ∈ convexHull R (p '' s) ↔ i ∈ s := by
   simpa using hp.iConvexComb_mem_convexHull_image_iff (.single i) s
 
-/-- The convex hull of a subfamily of an affinely independent family is a face of the convex hull
-of the whole family. -/
-theorem isFaceOf_convexHull_image (hp : IsAffineIndep R p) (s : Set ι) :
-    IsFaceOf R (convexHull R (p '' s)) (convexHull R (Set.range p)) := by
-  refine ⟨.convexHull, convexHull_mono (Set.image_subset_range p s), ?_⟩
-  rw [convexHull_range]
-  rintro _ _ _ ⟨wx, rfl⟩ ⟨wy, rfl⟩ hz ⟨a, b, ha, hb, hab, rfl⟩
+/-- If `s ⊆ t` are sets of points of an affinely independent family, then the convex hull of `s`
+is a face of the convex hull of `t`. -/
+theorem convexHull_isFaceOf_convexHull (hp : IsAffineIndep R p) {s t : Set X}
+    (ht : t ⊆ .range p) (hst : s ⊆ t) :
+    IsFaceOf R (convexHull R s) (convexHull R t) :=  by
+  refine ⟨.convexHull, convexHull_mono hst, ?_⟩
+  rintro _ _ _ hx hy hz ⟨a, b, ha, hb, hab, rfl⟩
+  obtain ⟨s, rfl⟩ := Set.subset_range_iff_exists_image_eq.1 (hst.trans ht)
+  obtain ⟨v, rfl⟩ := convexHull_range (R := R) p ▸ convexHull_mono ht hx
+  obtain ⟨w, rfl⟩ := convexHull_range (R := R) p ▸ convexHull_mono ht hy
   rw [← isAffineMap_iConvexComb.map_convexCombPair, hp.iConvexComb_mem_convexHull_image_iff] at hz
-  refine hp.iConvexComb_mem_convexHull_image_iff wx s |>.2 fun i hi ↦ hz <| ?_
-  have hwx : 0 < wx.weights i := (wx.nonneg i).lt_of_ne' (Finsupp.mem_support_iff.1 hi)
+  refine (hp.iConvexComb_mem_convexHull_image_iff v s).mpr fun i hi ↦ hz ?_
+  have := Finsupp.mem_support_iff.mp hi
   simpa using by positivity
 
 end IsAffineIndep
